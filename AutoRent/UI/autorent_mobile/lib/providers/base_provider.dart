@@ -5,6 +5,7 @@ import 'package:autorent_mobile/utils/api_client_exception.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:autorent_mobile/providers/auth_provider.dart';
+import 'package:autorent_mobile/utils/api_config.dart';
 import 'package:http/http.dart';
 
 abstract class BaseProvider<T> with ChangeNotifier {
@@ -16,10 +17,7 @@ abstract class BaseProvider<T> with ChangeNotifier {
   final String endpoint;
 
   BaseProvider(this.endpoint) {
-    _baseUrl ??= const String.fromEnvironment(
-      "baseUrl",
-      defaultValue: "http://10.0.2.2:5126/",
-    );
+    _baseUrl ??= ApiConfig.resourceBaseUrl;
   }
 
   Future<SearchResult<T>> get({dynamic filter}) async {

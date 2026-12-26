@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:autorent_mobile/utils/api_config.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:jwt_decoder/jwt_decoder.dart';
@@ -17,7 +18,7 @@ class AuthProvider extends ChangeNotifier {
   String _baseUrl = "";
 
   AuthProvider() {
-    _baseUrl = const String.fromEnvironment("BASE_URL", defaultValue: "http://10.0.2.2:5126/Access");
+    _baseUrl = ApiConfig.accessBaseUrl;
   }
 
 
