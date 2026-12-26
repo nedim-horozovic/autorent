@@ -1,15 +1,10 @@
+import 'package:autorent_desktop/layouts/master_screen.dart';
 import 'package:autorent_desktop/providers/auth_provider.dart';
-import 'package:autorent_desktop/providers/product_provider.dart';
-import 'package:autorent_desktop/providers/product_review_provider.dart';
-import 'package:autorent_desktop/providers/product_type_provider.dart';
-import 'package:autorent_desktop/providers/unit_of_measure_provider.dart';
-import 'package:autorent_desktop/screens/product_list.dart';
 import 'package:autorent_desktop/utils/utils_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'providers/asset_provider.dart';
-import 'providers/category_provider.dart';
 import 'providers/user_provider.dart';
 
 void main() {
@@ -17,13 +12,8 @@ void main() {
     MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (_)=> AuthProvider()),
-        ChangeNotifierProvider(create: (_)=> ProductProvider()),
-        ChangeNotifierProvider(create: (_)=> ProductTypeProvider()),
-        ChangeNotifierProvider(create: (_)=> UnitOfMeasureProvider()),
         ChangeNotifierProvider(create: (_)=> AssetProvider()),
-        ChangeNotifierProvider(create: (_)=> CategoryProvider()),
         ChangeNotifierProvider(create: (_)=> UserProvider()),
-        ChangeNotifierProvider(create: (_)=> ProductReviewProvider()),
       ],
       child: const MyApp()));
 }
@@ -109,7 +99,7 @@ class LoginScreen extends StatelessWidget {
                         AuthProvider authProvider = Provider.of<AuthProvider>(context, listen: false);
                         try {
                           await authProvider.login(_usernameController.text, _passwordController.text);
-                          Navigator.push(context, MaterialPageRoute(builder: (context) => ProductList()));
+                          Navigator.push(context, MaterialPageRoute(builder: (context) => MasterScreen(title: "Home", child: Center(child: Text("")))));
                         } on Exception catch (e) {
                           alertBox(context, "Error", e.toString());
                         }

@@ -1,10 +1,5 @@
-import 'package:autorent_mobile/layouts/container_screen.dart';
+import 'package:autorent_mobile/screens/home_screen.dart';
 import 'package:autorent_mobile/providers/auth_provider.dart';
-import 'package:autorent_mobile/providers/cart_provider.dart';
-import 'package:autorent_mobile/providers/category_provider.dart';
-import 'package:autorent_mobile/providers/order_provider.dart';
-import 'package:autorent_mobile/providers/product_provider.dart';
-import 'package:autorent_mobile/providers/product_review_provider.dart';
 import 'package:autorent_mobile/providers/user_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -14,12 +9,7 @@ void main() {
     MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (_)=> AuthProvider()),
-        ChangeNotifierProvider(create: (_)=> ProductProvider()),
-        ChangeNotifierProvider(create: (_)=> CartProvider()),
-        ChangeNotifierProvider(create: (_)=> CategoryProvider()),
         ChangeNotifierProvider(create: (_)=> UserProvider()),
-        ChangeNotifierProvider(create: (_)=> OrderProvider()),
-        ChangeNotifierProvider(create: (_)=> ProductReviewProvider()),
       ],
       child: const MyApp()));
 }
@@ -156,7 +146,7 @@ class LoginPage extends StatelessWidget {
                     try {
                         AuthProvider authProvider = Provider.of<AuthProvider>(context, listen: false);
                         await authProvider.login(_usernameController.text, _passwordController.text);
-                        Navigator.push(context, MaterialPageRoute(builder: (context) => ContainerScreen()));
+                        Navigator.push(context, MaterialPageRoute(builder: (context) => HomeScreen()));
                       } on Exception catch (e) {
                         alertBox(context, "Error", e.toString());
                       }

@@ -13,6 +13,5 @@ namespace AutoRent.Model.Responses
         public string ContentType { get; set; } = string.Empty;
         public string Base64Content { get; set; } = string.Empty;
         public DateTime CreatedAt { get; set; }
-        public int ProductId { get; set; }
     }
 }

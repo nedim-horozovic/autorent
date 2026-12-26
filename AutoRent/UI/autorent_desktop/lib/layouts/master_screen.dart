@@ -1,11 +1,8 @@
-import 'package:autorent_desktop/screens/product_list.dart';
-import 'package:autorent_desktop/screens/review_list.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../main.dart';
 import '../providers/auth_provider.dart';
-import '../screens/category_list.dart';
 import '../screens/user_list.dart';
 import '../utils/utils_widgets.dart';
 
@@ -46,48 +43,14 @@ class _MasterScreenState extends State<MasterScreen> {
               leading: Icon(Icons.home),
               title: Text('Home'),
               onTap: () {
-                // Handle Home navigation
-                Navigator.push(context, MaterialPageRoute(builder: (context)=> testScreen("Home", "TODO add home screen")));
+                Navigator.push(context, MaterialPageRoute(builder: (context)=> MasterScreen(title: "Home", child: Center(child: Text("")))));
               },
             ),
-            ListTile(
-              leading: Icon(Icons.shopping_basket),
-              title: Text('Products'),
-              onTap: () {
-                // Handle Home navigation
-                Navigator.push(context, MaterialPageRoute(builder: (context)=> ProductList()));
-              },
-            ),
-            ListTile(
-              leading: Icon(Icons.category),
-              title: Text('Categories'),
-              onTap: () {
-                // Handle Categories navigation
-                Navigator.push(context, MaterialPageRoute(builder: (context)=> CategoryList()));
-              },
-            ),
-           
             ListTile(
               leading: Icon(Icons.people),
               title: Text('Users'),
               onTap: () {
                 Navigator.push(context, MaterialPageRoute(builder: (context) => UserList()));
-              },
-            ),
-            ListTile(
-              leading: Icon(Icons.reviews),
-              title: Text('Reviews'),
-              onTap: () {
-                // Handle Cart navigation
-                Navigator.push(context, MaterialPageRoute(builder: (context)=> ReviewList()));
-              },
-            ),
-            ListTile(
-              leading: Icon(Icons.account_circle),
-              title: Text('Profile'),
-              onTap: () {
-                // Handle Profile navigation
-                Navigator.push(context, MaterialPageRoute(builder: (context)=> testScreen("Profile", "TODO add profile screen")));
               },
             ),
             ListTile(
@@ -113,8 +76,6 @@ class _MasterScreenState extends State<MasterScreen> {
 
                               authProvider.logout();
 
-                              //throw Exception("Logout successful");
-
                               Navigator.pushAndRemoveUntil(
                                 context,
                                 MaterialPageRoute(builder: (_) => LoginScreen()),
@@ -135,13 +96,5 @@ class _MasterScreenState extends State<MasterScreen> {
       ),
       body: widget.child,
       );
-  }
-
-  MasterScreen testScreen(String title, String content) {
-    return MasterScreen(
-      title: title,
-      child: Center(
-                child: Text(content),
-              ));
   }
 }

@@ -10,6 +10,5 @@ namespace AutoRent.Model.SearchObjects
     {
         public string? FileName { get; set; }
         public string? ContentType { get; set; }
-        public int? ProductId { get; set; }
     }
 }

@@ -1,8 +1,6 @@
 import 'package:autorent_mobile/providers/auth_provider.dart';
 import 'package:autorent_mobile/screens/change_password_screen.dart';
-import 'package:autorent_mobile/screens/orders_list_screen.dart';
 import 'package:autorent_mobile/screens/profile_settings_screen.dart';
-import 'package:autorent_mobile/screens/user_review_screen.dart';
 import 'package:autorent_mobile/utils/utils_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -106,30 +104,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
         child: ListView(
           shrinkWrap: true,
           children: [
-            ListTile(
-              leading: Icon(Icons.shopping_bag),
-              title: Text("Your orders"),
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => const OrdersListScreen(),
-                  ),
-                );
-              },
-            ),
-            ListTile(
-              leading: Icon(Icons.reviews),
-              title: Text("Your reviews"),
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => const UserReviewScreen(),
-                  ),
-                );
-              },
-            ),
             ListTile(
               leading: Icon(Icons.pending),
               title: Text("Edit profile"),

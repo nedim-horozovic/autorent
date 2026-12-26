@@ -3,7 +3,6 @@ using AutoRent.Model.Requests;
 using AutoRent.Model.Responses;
 using AutoRent.Services;
 using AutoRent.Services.Database;
-using AutoRent.Services.ProductStateMachine;
 using AutoRent.Services.Validators;
 using AutoRent.WebAPI.Filters;
 using AutoRent.WebAPI.Services;
@@ -41,35 +40,12 @@ builder.Services.AddMapster();
 // configure a few mappings explicitly if needed (optional)
 // Mapster will automatically map same-named properties, but configuration
 // ensures any custom rules or future needs can be added here.
-TypeAdapterConfig<Product, ProductResponse>.NewConfig().IgnoreNullValues(true);
-TypeAdapterConfig<Category, CategoryResponse>.NewConfig().IgnoreNullValues(true);
 TypeAdapterConfig<User, UserResponse>.NewConfig().IgnoreNullValues(true);
 TypeAdapterConfig<UserUpdateRequest, User>.NewConfig().IgnoreNullValues(true);
-TypeAdapterConfig<ProductType, ProductTypeResponse>.NewConfig().IgnoreNullValues(true);
-TypeAdapterConfig<UnitOfMeasure, UnitOfMeasureResponse>.NewConfig().IgnoreNullValues(true);
 TypeAdapterConfig<Asset, AssetResponse>.NewConfig().IgnoreNullValues(true);
-TypeAdapterConfig<ProductReview, ProductReviewResponse>.NewConfig()
-    .Map(dest => dest.ReviewerDisplayName, src => $"{src.User.FirstName} {src.User.LastName}".Trim());
-TypeAdapterConfig<Order, OrderResponse>.NewConfig()
-    .Map(dest => dest.Status, src => (int)src.Status);
-TypeAdapterConfig<OrderItem, OrderItemResponse>.NewConfig()
-    .Map(dest => dest.ProductName, src => src.Product != null ? src.Product.Name : string.Empty);
 
 
 // register application services
-builder.Services.AddScoped<IProductService, ProductService>();
-builder.Services.AddScoped<BaseProductState>();
-builder.Services.AddScoped<InitialProductState>();
-builder.Services.AddScoped<DraftProductState>();
-builder.Services.AddScoped<ActiveProductState>();
-
-// category service
-builder.Services.AddScoped<ICategoryService, CategoryService>();
-// product type service
-builder.Services.AddScoped<IProductTypeService, ProductTypeService>();
-// unit of measure service
-builder.Services.AddScoped<IUnitOfMeasureService, UnitOfMeasureService>();
-// user service
 builder.Services.AddScoped<IUserService, UserService>();
 
 builder.Services.AddScoped<IAssetService, AssetService>();
@@ -81,21 +57,10 @@ builder.Services.AddScoped<IAccessManager, AccessManager>();
 
 builder.Services.AddScoped<ICryptoService, CryptoService>();
 
-builder.Services.AddScoped<IOrderService, OrderService>();
-builder.Services.AddScoped<IProductReviewService, ProductReviewService>();
-
-builder.Services.AddScoped<IValidator<ProductTypeInsertRequest>, ProductTypeInsertValidator>();
-builder.Services.AddScoped<IValidator<ProductTypeUpdateRequest>, ProductTypeUpdateValidator>();
-builder.Services.AddScoped<IValidator<UnitOfMeasureInsertRequest>, UnitOfMeasureInsertValidator>();
-builder.Services.AddScoped<IValidator<UnitOfMeasureUpdateRequest>, UnitOfMeasureUpdateValidator>();
-builder.Services.AddScoped<IValidator<CategoriesInsertRequest>, CategoryInsertValidator>();
-builder.Services.AddScoped<IValidator<CategoriesUpdateRequest>, CategoryUpdateValidator>();
 builder.Services.AddScoped<IValidator<UserInsertRequest>, UserInsertValidator>();
 builder.Services.AddScoped<IValidator<UserUpdateRequest>, UserUpdateValidator>();
 builder.Services.AddScoped<IValidator<AssetInsertRequest>, AssetInsertValidator>();
 builder.Services.AddScoped<IValidator<AssetUpdateRequest>, AssetUpdateValidator>();
-builder.Services.AddScoped<IValidator<ProductReviewInsertRequest>, ProductReviewInsertValidator>();
-builder.Services.AddScoped<IValidator<ProductReviewUpdateRequest>, ProductReviewUpdateValidator>();
 
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
@@ -130,7 +95,7 @@ builder.Services.AddSwaggerGen(
         {
             Version = "v1",
             Title = "AutoRent API",
-            Description = "API for managing products and categories in the AutoRent application"
+            Description = "API for AutoRent"
         });
 
         var xmlFile = $"{System.Reflection.Assembly.GetExecutingAssembly().GetName().Name}.xml";

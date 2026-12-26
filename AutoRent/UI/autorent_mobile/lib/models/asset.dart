@@ -10,16 +10,12 @@ class Asset {
   final String? fileName;
   final String? contentType;
   final String? base64Content;
-  final int? productId;
-  final int? unitOfMeasureId;
 
 Asset({
   this.id,
   this.fileName,
   this.contentType,
-  this.base64Content,
-  this.productId,
-  this.unitOfMeasureId
+  this.base64Content
 });
 
 factory Asset.fromJson(Map<String,dynamic> json) => _$AssetFromJson(json);

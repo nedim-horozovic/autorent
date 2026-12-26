@@ -11,8 +11,6 @@ Asset _$AssetFromJson(Map<String, dynamic> json) => Asset(
   fileName: json['fileName'] as String?,
   contentType: json['contentType'] as String?,
   base64Content: json['base64Content'] as String?,
-  productId: (json['productId'] as num?)?.toInt(),
-  unitOfMeasureId: (json['unitOfMeasureId'] as num?)?.toInt(),
 );
 
 Map<String, dynamic> _$AssetToJson(Asset instance) => <String, dynamic>{
@@ -20,6 +18,4 @@ Map<String, dynamic> _$AssetToJson(Asset instance) => <String, dynamic>{
   'fileName': instance.fileName,
   'contentType': instance.contentType,
   'base64Content': instance.base64Content,
-  'productId': instance.productId,
-  'unitOfMeasureId': instance.unitOfMeasureId,
 };
