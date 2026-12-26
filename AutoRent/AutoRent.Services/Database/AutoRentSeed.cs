@@ -36,7 +36,7 @@ namespace AutoRent.Services.Database
 
         private void SeedUsers(ModelBuilder modelBuilder)
         {
-            // Seed Users - 3 admins (Ids 1-3) and 2 customers (Ids 4-5)
+            // Seed Users - template admins and customers, plus desktop/test and mobile/test
             modelBuilder.Entity<User>().HasData(
                 new
                 {
@@ -107,6 +107,34 @@ namespace AutoRent.Services.Database
                     CreatedAt = new DateTime(2026, 3, 9, 0, 0, 0, DateTimeKind.Utc),
                     LastLoginAt = (DateTime?)null,
                     PhoneNumber = (string?)null
+                },
+                new
+                {
+                    Id = 6,
+                    FirstName = "Desktop",
+                    LastName = "Admin",
+                    Email = "desktop@autorent.local",
+                    Username = "desktop",
+                    PasswordHash = "rG+G1psOmhdBesuOJGAOAgCnYAg=", // test
+                    PasswordSalt = "/n+z6xjB7oH+N0XJ7W2pAA==",
+                    IsActive = true,
+                    CreatedAt = new DateTime(2026, 3, 9, 0, 0, 0, DateTimeKind.Utc),
+                    LastLoginAt = (DateTime?)null,
+                    PhoneNumber = (string?)null
+                },
+                new
+                {
+                    Id = 7,
+                    FirstName = "Mobile",
+                    LastName = "Customer",
+                    Email = "mobile@autorent.local",
+                    Username = "mobile",
+                    PasswordHash = "R4f33y8HYQcRB6at4I7SthtYtL8=", // test
+                    PasswordSalt = "gjW189uMvHPJanbNRf2tkA==",
+                    IsActive = true,
+                    CreatedAt = new DateTime(2026, 3, 9, 0, 0, 0, DateTimeKind.Utc),
+                    LastLoginAt = (DateTime?)null,
+                    PhoneNumber = (string?)null
                 }
             );
         }
@@ -148,6 +176,20 @@ namespace AutoRent.Services.Database
                 {
                     Id = 5,
                     UserId = 5,
+                    RoleId = 2,
+                    DateAssigned = new DateTime(2026, 3, 9, 0, 0, 0, DateTimeKind.Utc)
+                },
+                new
+                {
+                    Id = 6,
+                    UserId = 6,
+                    RoleId = 1,
+                    DateAssigned = new DateTime(2026, 3, 9, 0, 0, 0, DateTimeKind.Utc)
+                },
+                new
+                {
+                    Id = 7,
+                    UserId = 7,
                     RoleId = 2,
                     DateAssigned = new DateTime(2026, 3, 9, 0, 0, 0, DateTimeKind.Utc)
                 }

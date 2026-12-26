@@ -2,6 +2,7 @@ using AutoRent.Common.Services.CryptoService;
 using AutoRent.Model.Requests;
 using AutoRent.Model.Responses;
 using AutoRent.Services;
+using AutoRent.Services.Configuration;
 using AutoRent.Services.Database;
 using AutoRent.Services.Validators;
 using AutoRent.WebAPI.Filters;
@@ -17,6 +18,8 @@ using Microsoft.OpenApi.Models;
 using Scalar.AspNetCore;
 using System.Text;
 
+EnvLoader.Load();
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
@@ -30,6 +33,17 @@ builder.Services.AddControllers(
 
 // Add Entity Framework Core DbContext
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+if (string.IsNullOrWhiteSpace(connectionString))
+{
+    throw new InvalidOperationException("Connection string is not configured. Copy .env.example to .env.");
+}
+
+var jwtSecret = builder.Configuration["JwtToken:SecretKey"];
+if (string.IsNullOrWhiteSpace(jwtSecret))
+{
+    throw new InvalidOperationException("JWT secret key is not configured. Copy .env.example to .env.");
+}
+
 builder.Services.AddDbContext<AutoRentDbContext>(options =>
     options.UseSqlServer(connectionString)
 );
@@ -123,6 +137,12 @@ builder.Services.AddSwaggerGen(
     });
 
 var app = builder.Build();
+
+using (var scope = app.Services.CreateScope())
+{
+    var dbContext = scope.ServiceProvider.GetRequiredService<AutoRentDbContext>();
+    dbContext.Database.Migrate();
+}
 
 // Configure the HTTP request pipeline.
 //if (app.Environment.IsDevelopment())
