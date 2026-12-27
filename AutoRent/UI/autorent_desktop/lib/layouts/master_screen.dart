@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../main.dart';
 import '../providers/auth_provider.dart';
 import '../screens/codebooks/codebook_pages.dart';
+import '../screens/reservations/reservation_list_screen.dart';
 import '../screens/user_list.dart';
 import '../screens/vehicles/vehicle_list_screen.dart';
 import '../utils/utils_widgets.dart';
@@ -60,6 +61,13 @@ class _MasterScreenState extends State<MasterScreen> {
               title: Text('Fleet'),
               onTap: () {
                 Navigator.push(context, MaterialPageRoute(builder: (context) => VehicleListScreen()));
+              },
+            ),
+            ListTile(
+              leading: Icon(Icons.event_note),
+              title: Text('Reservations'),
+              onTap: () {
+                Navigator.push(context, MaterialPageRoute(builder: (context) => ReservationListScreen()));
               },
             ),
             ListTile(

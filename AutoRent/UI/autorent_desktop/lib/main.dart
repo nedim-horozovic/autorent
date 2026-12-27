@@ -12,6 +12,7 @@ import 'providers/pickup_location_provider.dart';
 import 'providers/transmission_type_provider.dart';
 import 'providers/user_provider.dart';
 import 'providers/vehicle_category_provider.dart';
+import 'providers/reservation_provider.dart';
 import 'providers/vehicle_provider.dart';
 
 void main() {
@@ -28,6 +29,7 @@ void main() {
         ChangeNotifierProvider(create: (_)=> TransmissionTypeProvider()),
         ChangeNotifierProvider(create: (_)=> PickupLocationProvider()),
         ChangeNotifierProvider(create: (_)=> VehicleProvider()),
+        ChangeNotifierProvider(create: (_)=> ReservationProvider()),
       ],
       child: const MyApp()));
 }

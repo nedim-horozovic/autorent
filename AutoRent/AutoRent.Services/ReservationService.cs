@@ -2,6 +2,7 @@ using AutoRent.Model;
 using AutoRent.Model.Exceptions;
 using AutoRent.Model.Requests;
 using AutoRent.Model.Responses;
+using AutoRent.Model.SearchObjects;
 using AutoRent.Services.Database;
 using FluentValidation;
 using Microsoft.EntityFrameworkCore;
@@ -25,6 +26,78 @@ namespace AutoRent.Services
             _userAccessor = userAccessor;
             _insertValidator = insertValidator;
             _rejectValidator = rejectValidator;
+        }
+
+        public async Task<PageResult<ReservationResponse>> GetAllAsync(ReservationSearch? search)
+        {
+            RequireAdmin();
+
+            var query = _dbContext.Reservations
+                .AsNoTracking()
+                .Include(r => r.User)
+                .Include(r => r.Vehicle)
+                .Include(r => r.PickupLocation)
+                .AsQueryable();
+
+            if (search != null)
+            {
+                if (!string.IsNullOrWhiteSpace(search.Search))
+                {
+                    var text = search.Search.Trim();
+                    query = query.Where(r =>
+                        r.Vehicle.Name.Contains(text)
+                        || r.User.Username.Contains(text)
+                        || r.User.FirstName.Contains(text)
+                        || r.User.LastName.Contains(text));
+                }
+
+                if (!string.IsNullOrWhiteSpace(search.Status))
+                {
+                    if (!Enum.TryParse<ReservationStatus>(search.Status, true, out var status)
+                        || !Enum.IsDefined(status))
+                    {
+                        throw new ClinetException("Status must be Pending, Confirmed, Active, Completed or Cancelled.");
+                    }
+
+                    query = query.Where(r => r.Status == status);
+                }
+
+                if (search.VehicleId.HasValue)
+                {
+                    query = query.Where(r => r.VehicleId == search.VehicleId.Value);
+                }
+
+                if (search.DateFrom.HasValue)
+                {
+                    query = query.Where(r => r.EndAt >= search.DateFrom.Value);
+                }
+
+                if (search.DateTo.HasValue)
+                {
+                    query = query.Where(r => r.StartAt <= search.DateTo.Value);
+                }
+            }
+
+            query = query.OrderByDescending(r => r.CreatedAt).ThenByDescending(r => r.Id);
+
+            var result = new PageResult<ReservationResponse>();
+            if (search?.IncludeTotalCount == true)
+            {
+                result.TotalCount = await query.CountAsync();
+            }
+
+            var page = search?.Page ?? 1;
+            var pageSize = search?.PageSize ?? 10;
+            if (page < 1) page = 1;
+            if (pageSize < 1) pageSize = 10;
+
+            var items = await query
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync();
+
+            result.Items = items.Select(Map).ToList();
+            return result;
         }
 
         public async Task<ReservationResponse> CreateAsync(ReservationInsertRequest request)
@@ -315,7 +388,7 @@ namespace AutoRent.Services
                 Currency = Currency.Code,
                 Status = reservation.Status.ToString(),
                 CreatedAt = reservation.CreatedAt,
-                StatusHistory = reservation.StatusHistory
+                StatusHistory = (reservation.StatusHistory ?? [])
                     .OrderBy(h => h.ChangedAt)
                     .ThenBy(h => h.Id)
                     .Select(h => new ReservationStatusHistoryResponse

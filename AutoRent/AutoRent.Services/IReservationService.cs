@@ -1,10 +1,12 @@
 using AutoRent.Model.Requests;
 using AutoRent.Model.Responses;
+using AutoRent.Model.SearchObjects;
 
 namespace AutoRent.Services
 {
     public interface IReservationService
     {
+        Task<PageResult<ReservationResponse>> GetAllAsync(ReservationSearch? search);
         Task<ReservationResponse> CreateAsync(ReservationInsertRequest request);
         Task<ReservationResponse> GetByIdAsync(int id);
         Task<ReservationResponse> ConfirmAsync(int id);

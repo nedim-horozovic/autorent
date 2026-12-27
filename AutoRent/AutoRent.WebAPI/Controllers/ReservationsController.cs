@@ -1,5 +1,6 @@
 using AutoRent.Model.Requests;
 using AutoRent.Model.Responses;
+using AutoRent.Model.SearchObjects;
 using AutoRent.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -16,6 +17,13 @@ public class ReservationsController : ControllerBase
     public ReservationsController(IReservationService reservationService)
     {
         _reservationService = reservationService;
+    }
+
+    [Authorize(Roles = "Admin")]
+    [HttpGet]
+    public async Task<PageResult<ReservationResponse>> GetAll([FromQuery] ReservationSearch? filter)
+    {
+        return await _reservationService.GetAllAsync(filter);
     }
 
     [HttpPost]

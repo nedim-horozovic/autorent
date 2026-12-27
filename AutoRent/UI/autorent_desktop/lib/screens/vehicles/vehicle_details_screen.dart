@@ -1,8 +1,10 @@
 import 'dart:convert';
 
 import 'package:autorent_desktop/layouts/master_screen.dart';
+import 'package:autorent_desktop/models/reservation.dart';
 import 'package:autorent_desktop/models/vehicle.dart';
 import 'package:autorent_desktop/models/vehicle_image.dart';
+import 'package:autorent_desktop/providers/reservation_provider.dart';
 import 'package:autorent_desktop/providers/vehicle_provider.dart';
 import 'package:autorent_desktop/screens/vehicles/vehicle_form_screen.dart';
 import 'package:autorent_desktop/utils/utils_widgets.dart';
@@ -21,6 +23,7 @@ class VehicleDetailsScreen extends StatefulWidget {
 
 class _VehicleDetailsScreenState extends State<VehicleDetailsScreen> {
   Vehicle? _vehicle;
+  List<Reservation> _reservations = [];
   final Map<int, String> _imageContents = {};
   bool _loading = true;
   bool _changed = false;
@@ -35,7 +38,14 @@ class _VehicleDetailsScreenState extends State<VehicleDetailsScreen> {
     setState(() => _loading = true);
     try {
       final provider = context.read<VehicleProvider>();
+      final reservationProvider = context.read<ReservationProvider>();
       final vehicle = await provider.getById(widget.vehicleId);
+      final reservations = await reservationProvider.get(filter: {
+        'vehicleId': widget.vehicleId,
+        'page': 1,
+        'pageSize': 50,
+        'includeTotalCount': true,
+      });
       final contents = <int, String>{};
       for (final image in vehicle.images ?? <VehicleImage>[]) {
         if (image.id == null) continue;
@@ -48,6 +58,7 @@ class _VehicleDetailsScreenState extends State<VehicleDetailsScreen> {
       if (!mounted) return;
       setState(() {
         _vehicle = vehicle;
+        _reservations = reservations.items ?? [];
         _imageContents
           ..clear()
           ..addAll(contents);
@@ -198,6 +209,52 @@ class _VehicleDetailsScreenState extends State<VehicleDetailsScreen> {
                           ),
                         ),
                         const SizedBox(height: 20),
+                        Text(
+                          'Reservation history',
+                          style: theme.textTheme.titleMedium
+                              ?.copyWith(fontWeight: FontWeight.bold),
+                        ),
+                        const SizedBox(height: 12),
+                        if (_reservations.isEmpty)
+                          Text(
+                            'No reservations for this vehicle',
+                            style: theme.textTheme.bodyMedium
+                                ?.copyWith(color: theme.colorScheme.outline),
+                          )
+                        else
+                          Card(
+                            elevation: 2,
+                            clipBehavior: Clip.antiAlias,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: SingleChildScrollView(
+                              scrollDirection: Axis.horizontal,
+                              child: DataTable(
+                                columns: const [
+                                  DataColumn(label: Text('User')),
+                                  DataColumn(label: Text('Start')),
+                                  DataColumn(label: Text('End')),
+                                  DataColumn(label: Text('Total')),
+                                  DataColumn(label: Text('Status')),
+                                ],
+                                rows: _reservations.map((reservation) {
+                                  return DataRow(
+                                    cells: [
+                                      DataCell(Text(reservation.userFullName ?? '')),
+                                      DataCell(Text(_formatDateTime(reservation.startAt))),
+                                      DataCell(Text(_formatDateTime(reservation.endAt))),
+                                      DataCell(Text(
+                                        '${reservation.totalPrice?.toStringAsFixed(2) ?? '0.00'} ${reservation.currency ?? 'EUR'}',
+                                      )),
+                                      DataCell(Text(reservation.status ?? '')),
+                                    ],
+                                  );
+                                }).toList(),
+                              ),
+                            ),
+                          ),
+                        const SizedBox(height: 20),
                         Row(
                           children: [
                             Text(
@@ -284,6 +341,18 @@ class _VehicleDetailsScreenState extends State<VehicleDetailsScreen> {
                   ),
       ),
     );
+  }
+
+  String _formatDateTime(String? value) {
+    if (value == null || value.isEmpty) return '-';
+    final parsed = DateTime.tryParse(value);
+    if (parsed == null) return value;
+    final local = parsed.toLocal();
+    final date =
+        '${local.year.toString().padLeft(4, '0')}-${local.month.toString().padLeft(2, '0')}-${local.day.toString().padLeft(2, '0')}';
+    final hour = local.hour.toString().padLeft(2, '0');
+    final minute = local.minute.toString().padLeft(2, '0');
+    return '$date $hour:$minute';
   }
 
   Widget _detailRow(String label, String? value) {
