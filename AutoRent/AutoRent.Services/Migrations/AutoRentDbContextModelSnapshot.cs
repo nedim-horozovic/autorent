@@ -51,6 +51,280 @@ namespace AutoRent.Services.Migrations
                     b.ToTable("Assets");
                 });
 
+            modelBuilder.Entity("AutoRent.Services.Database.City", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CountryId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CountryId", "Name")
+                        .IsUnique();
+
+                    b.ToTable("Cities");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            CountryId = 1,
+                            IsActive = true,
+                            Name = "Sarajevo"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            CountryId = 1,
+                            IsActive = true,
+                            Name = "Mostar"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            CountryId = 1,
+                            IsActive = true,
+                            Name = "Banja Luka"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            CountryId = 1,
+                            IsActive = true,
+                            Name = "Tuzla"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            CountryId = 1,
+                            IsActive = true,
+                            Name = "Zenica"
+                        },
+                        new
+                        {
+                            Id = 6,
+                            CountryId = 2,
+                            IsActive = true,
+                            Name = "Zagreb"
+                        },
+                        new
+                        {
+                            Id = 7,
+                            CountryId = 2,
+                            IsActive = true,
+                            Name = "Split"
+                        },
+                        new
+                        {
+                            Id = 8,
+                            CountryId = 3,
+                            IsActive = true,
+                            Name = "Belgrade"
+                        });
+                });
+
+            modelBuilder.Entity("AutoRent.Services.Database.Country", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("nvarchar(3)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Code")
+                        .IsUnique();
+
+                    b.HasIndex("Name")
+                        .IsUnique();
+
+                    b.ToTable("Countries");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Code = "BA",
+                            IsActive = true,
+                            Name = "Bosnia and Herzegovina"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Code = "HR",
+                            IsActive = true,
+                            Name = "Croatia"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Code = "RS",
+                            IsActive = true,
+                            Name = "Serbia"
+                        });
+                });
+
+            modelBuilder.Entity("AutoRent.Services.Database.FuelType", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Name")
+                        .IsUnique();
+
+                    b.ToTable("FuelTypes");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            IsActive = true,
+                            Name = "Petrol"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            IsActive = true,
+                            Name = "Diesel"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            IsActive = true,
+                            Name = "Hybrid"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            IsActive = true,
+                            Name = "Electric"
+                        });
+                });
+
+            modelBuilder.Entity("AutoRent.Services.Database.PickupLocation", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Address")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<int>("CityId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CityId");
+
+                    b.HasIndex("Name")
+                        .IsUnique();
+
+                    b.ToTable("PickupLocations");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Address = "Butmirska cesta bb",
+                            CityId = 1,
+                            IsActive = true,
+                            Name = "Sarajevo Airport"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Address = "Ferhadija 12",
+                            CityId = 1,
+                            IsActive = true,
+                            Name = "Sarajevo Center"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Address = "Brace Fejica 8",
+                            CityId = 2,
+                            IsActive = true,
+                            Name = "Mostar Center"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Address = "Kralja Petra I 15",
+                            CityId = 3,
+                            IsActive = true,
+                            Name = "Banja Luka Center"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Address = "Rudolfa Fizira 21",
+                            CityId = 6,
+                            IsActive = true,
+                            Name = "Zagreb Airport"
+                        },
+                        new
+                        {
+                            Id = 6,
+                            Address = "Obala kneza Domagoja 4",
+                            CityId = 7,
+                            IsActive = true,
+                            Name = "Split Center"
+                        });
+                });
+
             modelBuilder.Entity("AutoRent.Services.Database.RefreshToken", b =>
                 {
                     b.Property<int>("Id")
@@ -121,6 +395,44 @@ namespace AutoRent.Services.Migrations
                             Description = "Default customer role",
                             IsActive = true,
                             Name = "Customer"
+                        });
+                });
+
+            modelBuilder.Entity("AutoRent.Services.Database.TransmissionType", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Name")
+                        .IsUnique();
+
+                    b.ToTable("TransmissionTypes");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            IsActive = true,
+                            Name = "Manual"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            IsActive = true,
+                            Name = "Automatic"
                         });
                 });
 
@@ -344,6 +656,101 @@ namespace AutoRent.Services.Migrations
                         });
                 });
 
+            modelBuilder.Entity("AutoRent.Services.Database.VehicleCategory", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Name")
+                        .IsUnique();
+
+                    b.ToTable("VehicleCategories");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Description = "Small cars for city driving",
+                            IsActive = true,
+                            Name = "Economy"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Description = "Compact cars for daily rental",
+                            IsActive = true,
+                            Name = "Compact"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Description = "Sport utility vehicles",
+                            IsActive = true,
+                            Name = "SUV"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Description = "Vans for passengers or cargo",
+                            IsActive = true,
+                            Name = "Van"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Description = "Warehouse forklifts",
+                            IsActive = true,
+                            Name = "Forklift"
+                        },
+                        new
+                        {
+                            Id = 6,
+                            Description = "Light excavators",
+                            IsActive = true,
+                            Name = "Excavator"
+                        });
+                });
+
+            modelBuilder.Entity("AutoRent.Services.Database.City", b =>
+                {
+                    b.HasOne("AutoRent.Services.Database.Country", "Country")
+                        .WithMany("Cities")
+                        .HasForeignKey("CountryId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Country");
+                });
+
+            modelBuilder.Entity("AutoRent.Services.Database.PickupLocation", b =>
+                {
+                    b.HasOne("AutoRent.Services.Database.City", "City")
+                        .WithMany("PickupLocations")
+                        .HasForeignKey("CityId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("City");
+                });
+
             modelBuilder.Entity("AutoRent.Services.Database.RefreshToken", b =>
                 {
                     b.HasOne("AutoRent.Services.Database.User", "User")
@@ -372,6 +779,16 @@ namespace AutoRent.Services.Migrations
                     b.Navigation("Role");
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("AutoRent.Services.Database.City", b =>
+                {
+                    b.Navigation("PickupLocations");
+                });
+
+            modelBuilder.Entity("AutoRent.Services.Database.Country", b =>
+                {
+                    b.Navigation("Cities");
                 });
 
             modelBuilder.Entity("AutoRent.Services.Database.Role", b =>

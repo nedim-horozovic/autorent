@@ -57,12 +57,24 @@ builder.Services.AddMapster();
 TypeAdapterConfig<User, UserResponse>.NewConfig().IgnoreNullValues(true);
 TypeAdapterConfig<UserUpdateRequest, User>.NewConfig().IgnoreNullValues(true);
 TypeAdapterConfig<Asset, AssetResponse>.NewConfig().IgnoreNullValues(true);
+TypeAdapterConfig<City, CityResponse>.NewConfig()
+    .Map(dest => dest.CountryName, src => src.Country.Name);
+TypeAdapterConfig<PickupLocation, PickupLocationResponse>.NewConfig()
+    .Map(dest => dest.CityName, src => src.City.Name)
+    .Map(dest => dest.CountryId, src => src.City.CountryId)
+    .Map(dest => dest.CountryName, src => src.City.Country.Name);
 
 
 // register application services
 builder.Services.AddScoped<IUserService, UserService>();
 
 builder.Services.AddScoped<IAssetService, AssetService>();
+builder.Services.AddScoped<ICountryService, CountryService>();
+builder.Services.AddScoped<ICityService, CityService>();
+builder.Services.AddScoped<IVehicleCategoryService, VehicleCategoryService>();
+builder.Services.AddScoped<IFuelTypeService, FuelTypeService>();
+builder.Services.AddScoped<ITransmissionTypeService, TransmissionTypeService>();
+builder.Services.AddScoped<IPickupLocationService, PickupLocationService>();
 
 
 builder.Services.AddScoped<IRefreshTokenService, RefreshTokenService>();
@@ -75,6 +87,18 @@ builder.Services.AddScoped<IValidator<UserInsertRequest>, UserInsertValidator>()
 builder.Services.AddScoped<IValidator<UserUpdateRequest>, UserUpdateValidator>();
 builder.Services.AddScoped<IValidator<AssetInsertRequest>, AssetInsertValidator>();
 builder.Services.AddScoped<IValidator<AssetUpdateRequest>, AssetUpdateValidator>();
+builder.Services.AddScoped<IValidator<CountryInsertRequest>, CountryInsertValidator>();
+builder.Services.AddScoped<IValidator<CountryUpdateRequest>, CountryUpdateValidator>();
+builder.Services.AddScoped<IValidator<CityInsertRequest>, CityInsertValidator>();
+builder.Services.AddScoped<IValidator<CityUpdateRequest>, CityUpdateValidator>();
+builder.Services.AddScoped<IValidator<VehicleCategoryInsertRequest>, VehicleCategoryInsertValidator>();
+builder.Services.AddScoped<IValidator<VehicleCategoryUpdateRequest>, VehicleCategoryUpdateValidator>();
+builder.Services.AddScoped<IValidator<FuelTypeInsertRequest>, FuelTypeInsertValidator>();
+builder.Services.AddScoped<IValidator<FuelTypeUpdateRequest>, FuelTypeUpdateValidator>();
+builder.Services.AddScoped<IValidator<TransmissionTypeInsertRequest>, TransmissionTypeInsertValidator>();
+builder.Services.AddScoped<IValidator<TransmissionTypeUpdateRequest>, TransmissionTypeUpdateValidator>();
+builder.Services.AddScoped<IValidator<PickupLocationInsertRequest>, PickupLocationInsertValidator>();
+builder.Services.AddScoped<IValidator<PickupLocationUpdateRequest>, PickupLocationUpdateValidator>();
 
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();

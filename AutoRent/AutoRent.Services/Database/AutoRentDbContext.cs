@@ -14,6 +14,12 @@ namespace AutoRent.Services.Database
         public DbSet<UserRole> UserRoles { get; set; }
         public DbSet<Asset> Assets { get; set; }
         public DbSet<RefreshToken> RefreshTokens { get; set; }
+        public DbSet<Country> Countries { get; set; }
+        public DbSet<City> Cities { get; set; }
+        public DbSet<VehicleCategory> VehicleCategories { get; set; }
+        public DbSet<FuelType> FuelTypes { get; set; }
+        public DbSet<TransmissionType> TransmissionTypes { get; set; }
+        public DbSet<PickupLocation> PickupLocations { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

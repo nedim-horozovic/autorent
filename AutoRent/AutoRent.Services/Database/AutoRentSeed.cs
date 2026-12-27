@@ -9,6 +9,57 @@ namespace AutoRent.Services.Database
             SeedRoles(modelBuilder);
             SeedUsers(modelBuilder);
             SeedUserRoles(modelBuilder);
+            SeedCodebooks(modelBuilder);
+        }
+
+        private void SeedCodebooks(ModelBuilder modelBuilder)
+        {
+            modelBuilder.Entity<Country>().HasData(
+                new Country { Id = 1, Name = "Bosnia and Herzegovina", Code = "BA", IsActive = true },
+                new Country { Id = 2, Name = "Croatia", Code = "HR", IsActive = true },
+                new Country { Id = 3, Name = "Serbia", Code = "RS", IsActive = true }
+            );
+
+            modelBuilder.Entity<City>().HasData(
+                new City { Id = 1, Name = "Sarajevo", CountryId = 1, IsActive = true },
+                new City { Id = 2, Name = "Mostar", CountryId = 1, IsActive = true },
+                new City { Id = 3, Name = "Banja Luka", CountryId = 1, IsActive = true },
+                new City { Id = 4, Name = "Tuzla", CountryId = 1, IsActive = true },
+                new City { Id = 5, Name = "Zenica", CountryId = 1, IsActive = true },
+                new City { Id = 6, Name = "Zagreb", CountryId = 2, IsActive = true },
+                new City { Id = 7, Name = "Split", CountryId = 2, IsActive = true },
+                new City { Id = 8, Name = "Belgrade", CountryId = 3, IsActive = true }
+            );
+
+            modelBuilder.Entity<VehicleCategory>().HasData(
+                new VehicleCategory { Id = 1, Name = "Economy", Description = "Small cars for city driving", IsActive = true },
+                new VehicleCategory { Id = 2, Name = "Compact", Description = "Compact cars for daily rental", IsActive = true },
+                new VehicleCategory { Id = 3, Name = "SUV", Description = "Sport utility vehicles", IsActive = true },
+                new VehicleCategory { Id = 4, Name = "Van", Description = "Vans for passengers or cargo", IsActive = true },
+                new VehicleCategory { Id = 5, Name = "Forklift", Description = "Warehouse forklifts", IsActive = true },
+                new VehicleCategory { Id = 6, Name = "Excavator", Description = "Light excavators", IsActive = true }
+            );
+
+            modelBuilder.Entity<FuelType>().HasData(
+                new FuelType { Id = 1, Name = "Petrol", IsActive = true },
+                new FuelType { Id = 2, Name = "Diesel", IsActive = true },
+                new FuelType { Id = 3, Name = "Hybrid", IsActive = true },
+                new FuelType { Id = 4, Name = "Electric", IsActive = true }
+            );
+
+            modelBuilder.Entity<TransmissionType>().HasData(
+                new TransmissionType { Id = 1, Name = "Manual", IsActive = true },
+                new TransmissionType { Id = 2, Name = "Automatic", IsActive = true }
+            );
+
+            modelBuilder.Entity<PickupLocation>().HasData(
+                new PickupLocation { Id = 1, Name = "Sarajevo Airport", Address = "Butmirska cesta bb", CityId = 1, IsActive = true },
+                new PickupLocation { Id = 2, Name = "Sarajevo Center", Address = "Ferhadija 12", CityId = 1, IsActive = true },
+                new PickupLocation { Id = 3, Name = "Mostar Center", Address = "Brace Fejica 8", CityId = 2, IsActive = true },
+                new PickupLocation { Id = 4, Name = "Banja Luka Center", Address = "Kralja Petra I 15", CityId = 3, IsActive = true },
+                new PickupLocation { Id = 5, Name = "Zagreb Airport", Address = "Rudolfa Fizira 21", CityId = 6, IsActive = true },
+                new PickupLocation { Id = 6, Name = "Split Center", Address = "Obala kneza Domagoja 4", CityId = 7, IsActive = true }
+            );
         }
 
         private void SeedRoles(ModelBuilder modelBuilder)
