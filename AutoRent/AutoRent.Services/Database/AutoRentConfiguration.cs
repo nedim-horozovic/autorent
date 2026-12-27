@@ -132,6 +132,47 @@ namespace AutoRent.Services.Database
 
             modelBuilder.Entity<RecommendationSignal>()
                 .HasIndex(s => new { s.UserId, s.CreatedAt });
+
+            modelBuilder.Entity<Reservation>()
+                .Property(r => r.DailyPrice)
+                .HasPrecision(18, 2);
+
+            modelBuilder.Entity<Reservation>()
+                .Property(r => r.TotalPrice)
+                .HasPrecision(18, 2);
+
+            modelBuilder.Entity<Reservation>()
+                .HasOne(r => r.User)
+                .WithMany()
+                .HasForeignKey(r => r.UserId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<Reservation>()
+                .HasOne(r => r.Vehicle)
+                .WithMany()
+                .HasForeignKey(r => r.VehicleId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<Reservation>()
+                .HasOne(r => r.PickupLocation)
+                .WithMany()
+                .HasForeignKey(r => r.PickupLocationId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<Reservation>()
+                .HasIndex(r => new { r.VehicleId, r.StartAt, r.EndAt });
+
+            modelBuilder.Entity<ReservationStatusHistory>()
+                .HasOne(h => h.Reservation)
+                .WithMany(r => r.StatusHistory)
+                .HasForeignKey(h => h.ReservationId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<ReservationStatusHistory>()
+                .HasOne(h => h.ChangedByUser)
+                .WithMany()
+                .HasForeignKey(h => h.ChangedByUserId)
+                .OnDelete(DeleteBehavior.Restrict);
         }
     }
 }

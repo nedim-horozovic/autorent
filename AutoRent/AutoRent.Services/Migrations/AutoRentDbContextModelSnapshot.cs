@@ -411,6 +411,93 @@ namespace AutoRent.Services.Migrations
                     b.ToTable("RefreshTokens");
                 });
 
+            modelBuilder.Entity("AutoRent.Services.Database.Reservation", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal>("DailyPrice")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTime>("EndAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("PickupLocationId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("RentalDays")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("StartAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("TotalPrice")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("VehicleId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PickupLocationId");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("VehicleId", "StartAt", "EndAt");
+
+                    b.ToTable("Reservations");
+                });
+
+            modelBuilder.Entity("AutoRent.Services.Database.ReservationStatusHistory", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("ChangedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("ChangedByUserId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("FromStatus")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Reason")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<int>("ReservationId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ToStatus")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ChangedByUserId");
+
+                    b.HasIndex("ReservationId");
+
+                    b.ToTable("ReservationStatusHistories");
+                });
+
             modelBuilder.Entity("AutoRent.Services.Database.Role", b =>
                 {
                     b.Property<int>("Id")
@@ -1278,6 +1365,52 @@ namespace AutoRent.Services.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("AutoRent.Services.Database.Reservation", b =>
+                {
+                    b.HasOne("AutoRent.Services.Database.PickupLocation", "PickupLocation")
+                        .WithMany()
+                        .HasForeignKey("PickupLocationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("AutoRent.Services.Database.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("AutoRent.Services.Database.Vehicle", "Vehicle")
+                        .WithMany()
+                        .HasForeignKey("VehicleId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("PickupLocation");
+
+                    b.Navigation("User");
+
+                    b.Navigation("Vehicle");
+                });
+
+            modelBuilder.Entity("AutoRent.Services.Database.ReservationStatusHistory", b =>
+                {
+                    b.HasOne("AutoRent.Services.Database.User", "ChangedByUser")
+                        .WithMany()
+                        .HasForeignKey("ChangedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("AutoRent.Services.Database.Reservation", "Reservation")
+                        .WithMany("StatusHistory")
+                        .HasForeignKey("ReservationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ChangedByUser");
+
+                    b.Navigation("Reservation");
+                });
+
             modelBuilder.Entity("AutoRent.Services.Database.UserRole", b =>
                 {
                     b.HasOne("AutoRent.Services.Database.Role", "Role")
@@ -1351,6 +1484,11 @@ namespace AutoRent.Services.Migrations
             modelBuilder.Entity("AutoRent.Services.Database.Country", b =>
                 {
                     b.Navigation("Cities");
+                });
+
+            modelBuilder.Entity("AutoRent.Services.Database.Reservation", b =>
+                {
+                    b.Navigation("StatusHistory");
                 });
 
             modelBuilder.Entity("AutoRent.Services.Database.Role", b =>
