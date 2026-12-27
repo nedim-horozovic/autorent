@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../main.dart';
 import '../providers/auth_provider.dart';
+import '../screens/codebooks/codebook_pages.dart';
 import '../screens/user_list.dart';
 import '../utils/utils_widgets.dart';
 
@@ -51,6 +52,48 @@ class _MasterScreenState extends State<MasterScreen> {
               title: Text('Users'),
               onTap: () {
                 Navigator.push(context, MaterialPageRoute(builder: (context) => UserList()));
+              },
+            ),
+            ListTile(
+              leading: Icon(Icons.public),
+              title: Text('Countries'),
+              onTap: () {
+                Navigator.push(context, MaterialPageRoute(builder: (context) => CountryListScreen()));
+              },
+            ),
+            ListTile(
+              leading: Icon(Icons.location_city),
+              title: Text('Cities'),
+              onTap: () {
+                Navigator.push(context, MaterialPageRoute(builder: (context) => CityListScreen()));
+              },
+            ),
+            ListTile(
+              leading: Icon(Icons.category_outlined),
+              title: Text('Categories'),
+              onTap: () {
+                Navigator.push(context, MaterialPageRoute(builder: (context) => VehicleCategoryListScreen()));
+              },
+            ),
+            ListTile(
+              leading: Icon(Icons.local_gas_station_outlined),
+              title: Text('Fuel Types'),
+              onTap: () {
+                Navigator.push(context, MaterialPageRoute(builder: (context) => FuelTypeListScreen()));
+              },
+            ),
+            ListTile(
+              leading: Icon(Icons.settings_outlined),
+              title: Text('Transmission Types'),
+              onTap: () {
+                Navigator.push(context, MaterialPageRoute(builder: (context) => TransmissionTypeListScreen()));
+              },
+            ),
+            ListTile(
+              leading: Icon(Icons.place_outlined),
+              title: Text('Pickup Locations'),
+              onTap: () {
+                Navigator.push(context, MaterialPageRoute(builder: (context) => PickupLocationListScreen()));
               },
             ),
             ListTile(

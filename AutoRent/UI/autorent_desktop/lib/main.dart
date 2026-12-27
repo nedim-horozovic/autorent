@@ -5,7 +5,13 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'providers/asset_provider.dart';
+import 'providers/city_provider.dart';
+import 'providers/country_provider.dart';
+import 'providers/fuel_type_provider.dart';
+import 'providers/pickup_location_provider.dart';
+import 'providers/transmission_type_provider.dart';
 import 'providers/user_provider.dart';
+import 'providers/vehicle_category_provider.dart';
 
 void main() {
   runApp(
@@ -14,6 +20,12 @@ void main() {
         ChangeNotifierProvider(create: (_)=> AuthProvider()),
         ChangeNotifierProvider(create: (_)=> AssetProvider()),
         ChangeNotifierProvider(create: (_)=> UserProvider()),
+        ChangeNotifierProvider(create: (_)=> CountryProvider()),
+        ChangeNotifierProvider(create: (_)=> CityProvider()),
+        ChangeNotifierProvider(create: (_)=> VehicleCategoryProvider()),
+        ChangeNotifierProvider(create: (_)=> FuelTypeProvider()),
+        ChangeNotifierProvider(create: (_)=> TransmissionTypeProvider()),
+        ChangeNotifierProvider(create: (_)=> PickupLocationProvider()),
       ],
       child: const MyApp()));
 }

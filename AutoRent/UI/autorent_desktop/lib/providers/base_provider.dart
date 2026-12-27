@@ -29,20 +29,16 @@ abstract class BaseProvider<T> with ChangeNotifier {
     var headers = createHeaders();
 
     var response = await http.get(uri, headers: headers);
+    validateResponse(response);
 
-    if (isValidResponse(response)) {
-      var data = jsonDecode(response.body);
+    var data = jsonDecode(response.body);
 
-      var result = SearchResult<T>();
+    var result = SearchResult<T>();
 
-      result.totalCount = data['totalCount'];
-      result.items = List<T>.from(data["items"].map((e) => fromJson(e)));
+    result.totalCount = data['totalCount'];
+    result.items = List<T>.from(data["items"].map((e) => fromJson(e)));
 
-
-      return result;
-    } else {
-      throw new Exception("Unknown error");
-    }
+    return result;
     // print("response: ${response.request} ${response.statusCode}, ${response.body}");
   }
 
@@ -68,13 +64,10 @@ abstract class BaseProvider<T> with ChangeNotifier {
 
     var jsonRequest = jsonEncode(request);
     var response = await http.post(uri, headers: headers, body: jsonRequest);
+    validateResponse(response);
 
-    if (isValidResponse(response)) {
-      var data = jsonDecode(response.body);
-      return fromJson(data);
-    } else {
-      throw new Exception("Unknown error");
-    }
+    var data = jsonDecode(response.body);
+    return fromJson(data);
   }
 
   Future<T> update(int id, [dynamic request]) async {
@@ -84,13 +77,10 @@ abstract class BaseProvider<T> with ChangeNotifier {
 
     var jsonRequest = jsonEncode(request);
     var response = await http.put(uri, headers: headers, body: jsonRequest);
+    validateResponse(response);
 
-    if (isValidResponse(response)) {
-      var data = jsonDecode(response.body);
-      return fromJson(data);
-    } else {
-      throw new Exception("Unknown error");
-    }
+    var data = jsonDecode(response.body);
+    return fromJson(data);
   }
 
   Future remove(int id) async {
@@ -99,12 +89,7 @@ abstract class BaseProvider<T> with ChangeNotifier {
     var headers = createHeaders();
 
     var response = await http.delete(uri, headers: headers);
-
-    if (isValidResponse(response)) {
-      return;
-    } else {
-      throw new Exception("Unknown error");
-    }
+    validateResponse(response);
   }
 
   T fromJson(data) {
