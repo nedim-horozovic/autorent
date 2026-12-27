@@ -125,7 +125,7 @@ class _MasterScreenState extends State<MasterScreen> {
                               AuthProvider authProvider = context
                                   .read<AuthProvider>();
 
-                              authProvider.logout();
+                              await authProvider.logout();
 
                               Navigator.pushAndRemoveUntil(
                                 context,

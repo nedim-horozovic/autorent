@@ -115,7 +115,11 @@ class LoginScreen extends StatelessWidget {
                           await authProvider.login(_usernameController.text, _passwordController.text);
                           Navigator.push(context, MaterialPageRoute(builder: (context) => MasterScreen(title: "Home", child: Center(child: Text("")))));
                         } on Exception catch (e) {
-                          alertBox(context, "Error", e.toString());
+                          alertBox(
+                            context,
+                            "Error",
+                            e.toString().replaceFirst('Exception: ', ''),
+                          );
                         }
                         // Handle login logic here
                         print("Login button pressed");
