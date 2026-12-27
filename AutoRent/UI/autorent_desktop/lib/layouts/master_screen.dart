@@ -5,6 +5,7 @@ import '../main.dart';
 import '../providers/auth_provider.dart';
 import '../screens/codebooks/codebook_pages.dart';
 import '../screens/user_list.dart';
+import '../screens/vehicles/vehicle_list_screen.dart';
 import '../utils/utils_widgets.dart';
 
 class MasterScreen extends StatefulWidget {
@@ -52,6 +53,13 @@ class _MasterScreenState extends State<MasterScreen> {
               title: Text('Users'),
               onTap: () {
                 Navigator.push(context, MaterialPageRoute(builder: (context) => UserList()));
+              },
+            ),
+            ListTile(
+              leading: Icon(Icons.directions_car),
+              title: Text('Fleet'),
+              onTap: () {
+                Navigator.push(context, MaterialPageRoute(builder: (context) => VehicleListScreen()));
               },
             ),
             ListTile(
