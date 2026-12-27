@@ -13,15 +13,18 @@ namespace AutoRent.Services
         private readonly AutoRentDbContext _dbContext;
         private readonly IAuthenticatedUserAccessor _userAccessor;
         private readonly IValidator<ReservationInsertRequest> _insertValidator;
+        private readonly IValidator<ReservationRejectRequest> _rejectValidator;
 
         public ReservationService(
             AutoRentDbContext dbContext,
             IAuthenticatedUserAccessor userAccessor,
-            IValidator<ReservationInsertRequest> insertValidator)
+            IValidator<ReservationInsertRequest> insertValidator,
+            IValidator<ReservationRejectRequest> rejectValidator)
         {
             _dbContext = dbContext;
             _userAccessor = userAccessor;
             _insertValidator = insertValidator;
+            _rejectValidator = rejectValidator;
         }
 
         public async Task<ReservationResponse> CreateAsync(ReservationInsertRequest request)
@@ -30,13 +33,15 @@ namespace AutoRent.Services
             await _insertValidator.ValidateAndThrowAsync(request);
 
             var vehicle = await _dbContext.Vehicles
-                .AsNoTracking()
                 .FirstOrDefaultAsync(v => v.Id == request.VehicleId);
 
             if (vehicle == null)
             {
                 throw new KeyNotFoundException($"Vehicle with id {request.VehicleId} not found.");
             }
+
+            await EnsureVehicleCanBeReservedAsync(vehicle, request.StartAt, request.EndAt, null);
+            await EnsureNoDuplicateOpenRequestAsync(userId, vehicle.Id, request.StartAt, request.EndAt);
 
             var pickupLocationId = request.PickupLocationId ?? vehicle.PickupLocationId;
             var pickupExists = await _dbContext.PickupLocations
@@ -81,17 +86,7 @@ namespace AutoRent.Services
         public async Task<ReservationResponse> GetByIdAsync(int id)
         {
             var userId = RequireUserId();
-            var reservation = await _dbContext.Reservations
-                .AsNoTracking()
-                .Include(r => r.User)
-                .Include(r => r.Vehicle)
-                .Include(r => r.PickupLocation)
-                .FirstOrDefaultAsync(r => r.Id == id);
-
-            if (reservation == null)
-            {
-                throw new KeyNotFoundException($"Reservation with id {id} not found.");
-            }
+            var reservation = await LoadReservationAsync(id);
 
             if (reservation.UserId != userId && !_userAccessor.IsInRole("Admin"))
             {
@@ -99,6 +94,186 @@ namespace AutoRent.Services
             }
 
             return Map(reservation);
+        }
+
+        public async Task<ReservationResponse> ConfirmAsync(int id)
+        {
+            RequireAdmin();
+            var reservation = await LoadTrackedReservationAsync(id);
+            ReservationStateMachine.EnsureTransition(reservation.Status, ReservationStatus.Confirmed);
+
+            var vehicle = await _dbContext.Vehicles.FirstAsync(v => v.Id == reservation.VehicleId);
+            await EnsureVehicleCanBeReservedAsync(vehicle, reservation.StartAt, reservation.EndAt, reservation.Id);
+
+            await ChangeStatusAsync(reservation, ReservationStatus.Confirmed, null);
+            return await GetByIdAsync(id);
+        }
+
+        public async Task<ReservationResponse> RejectAsync(int id, ReservationRejectRequest request)
+        {
+            RequireAdmin();
+            await _rejectValidator.ValidateAndThrowAsync(request);
+
+            var reservation = await LoadTrackedReservationAsync(id);
+            if (reservation.Status != ReservationStatus.Pending)
+            {
+                throw new ClinetException("Only a pending reservation can be rejected.");
+            }
+
+            ReservationStateMachine.EnsureTransition(reservation.Status, ReservationStatus.Cancelled);
+            await ChangeStatusAsync(reservation, ReservationStatus.Cancelled, request.Reason.Trim());
+            return await GetByIdAsync(id);
+        }
+
+        public async Task<ReservationResponse> CancelAsync(int id, ReservationCancelRequest request)
+        {
+            var userId = RequireUserId();
+            var reservation = await LoadTrackedReservationAsync(id);
+
+            if (reservation.UserId != userId && !_userAccessor.IsInRole("Admin"))
+            {
+                throw new KeyNotFoundException($"Reservation with id {id} not found.");
+            }
+
+            ReservationStateMachine.EnsureTransition(reservation.Status, ReservationStatus.Cancelled);
+
+            var reason = string.IsNullOrWhiteSpace(request.Reason) ? null : request.Reason.Trim();
+            if (reason != null && reason.Length > 500)
+            {
+                throw new ClinetException("Cancellation reason cannot exceed 500 characters.");
+            }
+
+            await ChangeStatusAsync(reservation, ReservationStatus.Cancelled, reason);
+            return await GetByIdAsync(id);
+        }
+
+        public async Task<ReservationResponse> PickUpAsync(int id)
+        {
+            RequireAdmin();
+            var reservation = await LoadTrackedReservationAsync(id);
+            ReservationStateMachine.EnsureTransition(reservation.Status, ReservationStatus.Active);
+
+            var vehicle = await _dbContext.Vehicles.FirstAsync(v => v.Id == reservation.VehicleId);
+            if (vehicle.Status == VehicleStatus.InService)
+            {
+                throw new ClinetException("Vehicle is in service and cannot be picked up.");
+            }
+
+            vehicle.Status = VehicleStatus.Rented;
+            await ChangeStatusAsync(reservation, ReservationStatus.Active, null);
+            return await GetByIdAsync(id);
+        }
+
+        public async Task<ReservationResponse> CompleteAsync(int id)
+        {
+            RequireAdmin();
+            var reservation = await LoadTrackedReservationAsync(id);
+            ReservationStateMachine.EnsureTransition(reservation.Status, ReservationStatus.Completed);
+
+            var vehicle = await _dbContext.Vehicles.FirstAsync(v => v.Id == reservation.VehicleId);
+            if (vehicle.Status == VehicleStatus.Rented)
+            {
+                vehicle.Status = VehicleStatus.Available;
+            }
+
+            await ChangeStatusAsync(reservation, ReservationStatus.Completed, null);
+            return await GetByIdAsync(id);
+        }
+
+        private async Task EnsureVehicleCanBeReservedAsync(
+            Vehicle vehicle,
+            DateTime startAt,
+            DateTime endAt,
+            int? currentReservationId)
+        {
+            if (vehicle.Status == VehicleStatus.InService)
+            {
+                throw new ClinetException("Vehicle is in service and cannot be reserved.");
+            }
+
+            var overlapping = await _dbContext.Reservations
+                .Where(r => r.VehicleId == vehicle.Id
+                    && r.StartAt < endAt
+                    && startAt < r.EndAt
+                    && (r.Status == ReservationStatus.Pending
+                        || r.Status == ReservationStatus.Confirmed
+                        || r.Status == ReservationStatus.Active))
+                .Where(r => currentReservationId == null || r.Id != currentReservationId.Value)
+                .AnyAsync();
+
+            if (overlapping)
+            {
+                throw new ClinetException("Vehicle is already reserved for the selected period.");
+            }
+        }
+
+        private async Task EnsureNoDuplicateOpenRequestAsync(
+            int userId,
+            int vehicleId,
+            DateTime startAt,
+            DateTime endAt)
+        {
+            var duplicate = await _dbContext.Reservations.AnyAsync(r =>
+                r.UserId == userId
+                && r.VehicleId == vehicleId
+                && r.StartAt < endAt
+                && startAt < r.EndAt
+                && (r.Status == ReservationStatus.Pending
+                    || r.Status == ReservationStatus.Confirmed
+                    || r.Status == ReservationStatus.Active));
+
+            if (duplicate)
+            {
+                throw new ClinetException("You already have an open reservation for this vehicle and period.");
+            }
+        }
+
+        private async Task ChangeStatusAsync(Reservation reservation, ReservationStatus toStatus, string? reason)
+        {
+            var userId = RequireUserId();
+            var fromStatus = reservation.Status;
+            reservation.Status = toStatus;
+            _dbContext.ReservationStatusHistories.Add(new ReservationStatusHistory
+            {
+                ReservationId = reservation.Id,
+                FromStatus = fromStatus,
+                ToStatus = toStatus,
+                ChangedByUserId = userId,
+                ChangedAt = DateTime.UtcNow,
+                Reason = reason
+            });
+
+            await _dbContext.SaveChangesAsync();
+        }
+
+        private async Task<Reservation> LoadReservationAsync(int id)
+        {
+            var reservation = await _dbContext.Reservations
+                .AsNoTracking()
+                .Include(r => r.User)
+                .Include(r => r.Vehicle)
+                .Include(r => r.PickupLocation)
+                .Include(r => r.StatusHistory)
+                    .ThenInclude(h => h.ChangedByUser)
+                .FirstOrDefaultAsync(r => r.Id == id);
+
+            if (reservation == null)
+            {
+                throw new KeyNotFoundException($"Reservation with id {id} not found.");
+            }
+
+            return reservation;
+        }
+
+        private async Task<Reservation> LoadTrackedReservationAsync(int id)
+        {
+            var reservation = await _dbContext.Reservations.FirstOrDefaultAsync(r => r.Id == id);
+            if (reservation == null)
+            {
+                throw new KeyNotFoundException($"Reservation with id {id} not found.");
+            }
+
+            return reservation;
         }
 
         private int RequireUserId()
@@ -110,6 +285,15 @@ namespace AutoRent.Services
             }
 
             return userId.Value;
+        }
+
+        private void RequireAdmin()
+        {
+            RequireUserId();
+            if (!_userAccessor.IsInRole("Admin"))
+            {
+                throw new ClinetException("Only an administrator can perform this action.");
+            }
         }
 
         private static ReservationResponse Map(Reservation reservation)
@@ -130,7 +314,21 @@ namespace AutoRent.Services
                 TotalPrice = reservation.TotalPrice,
                 Currency = Currency.Code,
                 Status = reservation.Status.ToString(),
-                CreatedAt = reservation.CreatedAt
+                CreatedAt = reservation.CreatedAt,
+                StatusHistory = reservation.StatusHistory
+                    .OrderBy(h => h.ChangedAt)
+                    .ThenBy(h => h.Id)
+                    .Select(h => new ReservationStatusHistoryResponse
+                    {
+                        Id = h.Id,
+                        FromStatus = h.FromStatus?.ToString(),
+                        ToStatus = h.ToStatus.ToString(),
+                        ChangedByUserId = h.ChangedByUserId,
+                        ChangedByUserName = $"{h.ChangedByUser.FirstName} {h.ChangedByUser.LastName}",
+                        ChangedAt = h.ChangedAt,
+                        Reason = h.Reason
+                    })
+                    .ToList()
             };
         }
     }

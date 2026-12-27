@@ -43,4 +43,73 @@ public class ReservationsController : ControllerBase
             return NotFound();
         }
     }
+
+    [Authorize(Roles = "Admin")]
+    [HttpPost("{id}/confirm")]
+    public async Task<ActionResult<ReservationResponse>> Confirm(int id)
+    {
+        try
+        {
+            return Ok(await _reservationService.ConfirmAsync(id));
+        }
+        catch (KeyNotFoundException)
+        {
+            return NotFound();
+        }
+    }
+
+    [Authorize(Roles = "Admin")]
+    [HttpPost("{id}/reject")]
+    public async Task<ActionResult<ReservationResponse>> Reject(int id, [FromBody] ReservationRejectRequest request)
+    {
+        try
+        {
+            return Ok(await _reservationService.RejectAsync(id, request));
+        }
+        catch (KeyNotFoundException)
+        {
+            return NotFound();
+        }
+    }
+
+    [HttpPost("{id}/cancel")]
+    public async Task<ActionResult<ReservationResponse>> Cancel(int id, [FromBody] ReservationCancelRequest? request)
+    {
+        try
+        {
+            return Ok(await _reservationService.CancelAsync(id, request ?? new ReservationCancelRequest()));
+        }
+        catch (KeyNotFoundException)
+        {
+            return NotFound();
+        }
+    }
+
+    [Authorize(Roles = "Admin")]
+    [HttpPost("{id}/pickup")]
+    public async Task<ActionResult<ReservationResponse>> PickUp(int id)
+    {
+        try
+        {
+            return Ok(await _reservationService.PickUpAsync(id));
+        }
+        catch (KeyNotFoundException)
+        {
+            return NotFound();
+        }
+    }
+
+    [Authorize(Roles = "Admin")]
+    [HttpPost("{id}/complete")]
+    public async Task<ActionResult<ReservationResponse>> Complete(int id)
+    {
+        try
+        {
+            return Ok(await _reservationService.CompleteAsync(id));
+        }
+        catch (KeyNotFoundException)
+        {
+            return NotFound();
+        }
+    }
 }

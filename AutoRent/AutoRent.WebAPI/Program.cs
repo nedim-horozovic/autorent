@@ -108,6 +108,7 @@ builder.Services.AddScoped<IValidator<PickupLocationUpdateRequest>, PickupLocati
 builder.Services.AddScoped<IValidator<VehicleInsertRequest>, VehicleInsertValidator>();
 builder.Services.AddScoped<IValidator<VehicleUpdateRequest>, VehicleUpdateValidator>();
 builder.Services.AddScoped<IValidator<ReservationInsertRequest>, ReservationInsertValidator>();
+builder.Services.AddScoped<IValidator<ReservationRejectRequest>, ReservationRejectValidator>();
 
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();

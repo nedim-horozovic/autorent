@@ -17,5 +17,6 @@ namespace AutoRent.Model.Responses
         public string Currency { get; set; } = string.Empty;
         public string Status { get; set; } = string.Empty;
         public DateTime CreatedAt { get; set; }
+        public List<ReservationStatusHistoryResponse> StatusHistory { get; set; } = new();
     }
 }
