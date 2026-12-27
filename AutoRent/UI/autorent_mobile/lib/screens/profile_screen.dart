@@ -1,11 +1,11 @@
 import 'package:autorent_mobile/providers/auth_provider.dart';
 import 'package:autorent_mobile/screens/change_password_screen.dart';
 import 'package:autorent_mobile/screens/profile_settings_screen.dart';
+import 'package:autorent_mobile/utils/session_navigator.dart';
 import 'package:autorent_mobile/utils/utils_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../main.dart' hide alertBox;
 import '../models/user.dart';
 import '../providers/user_provider.dart';
 
@@ -25,7 +25,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   @override
   void initState() {
-    // TODO: implement initState
     super.initState();
 
     _userProvider = context.read<UserProvider>();
@@ -154,12 +153,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ),
                 );
                 if (leave != true || !mounted) return;
-                context.read<AuthProvider>().logout();
-                if (!mounted) return;
-                Navigator.of(context).pushAndRemoveUntil(
-                  MaterialPageRoute(builder: (context) => LoginPage()),
-                  (route) => route.isFirst,
-                );
+                await context.read<AuthProvider>().logout();
+                SessionNavigator.returnToLogin();
               },
             ),
           ],

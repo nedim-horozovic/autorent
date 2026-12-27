@@ -11,10 +11,9 @@ import 'package:autorent_mobile/screens/favorites_screen.dart';
 import 'package:autorent_mobile/screens/profile_screen.dart';
 import 'package:autorent_mobile/screens/vehicle_details_screen.dart';
 import 'package:autorent_mobile/screens/vehicle_image_thumb.dart';
+import 'package:autorent_mobile/utils/session_navigator.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-
-import '../main.dart' hide alertBox;
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -325,11 +324,8 @@ class _HomeScreenState extends State<HomeScreen> {
               leading: const Icon(Icons.logout),
               title: const Text('Logout'),
               onTap: () async {
-                context.read<AuthProvider>().logout();
-                Navigator.of(context).pushAndRemoveUntil(
-                  MaterialPageRoute(builder: (context) => LoginPage()),
-                  (route) => false,
-                );
+                await context.read<AuthProvider>().logout();
+                SessionNavigator.returnToLogin();
               },
             ),
           ],

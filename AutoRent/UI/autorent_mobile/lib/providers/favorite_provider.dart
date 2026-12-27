@@ -54,6 +54,7 @@ class FavoriteProvider with ChangeNotifier {
       return;
     }
     if (response.statusCode == 401) {
+      AuthProvider.expireSession();
       throw ApiClientException(
         'Your session has expired. Please sign in again.',
       );
