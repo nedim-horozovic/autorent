@@ -17,13 +17,19 @@ public class UsersController : BaseCRUDController<UserResponse, UserSearch, User
     {
     }
 
-    //[Authorization("Admin")]
+    [Authorize(Roles = "Admin")]
     public override Task<PageResult<UserResponse>> GetAll([FromQuery] UserSearch? search)
     {
         return base.GetAll(search);
     }
 
-    //[Authorization]
+    [Authorize(Roles = "Admin")]
+    public override Task<ActionResult<UserResponse>> GetById(int id)
+    {
+        return base.GetById(id);
+    }
+
+    [Authorize]
     [HttpPut("ChangePassword")]
     public async Task<IActionResult> ChangePassword([FromBody] UserPasswordChangeRequest request)
     {

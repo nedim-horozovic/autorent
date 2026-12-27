@@ -19,10 +19,12 @@ namespace AutoRent.Services
     public class UserService : BaseCRUDService<User, UserResponse, UserSearch, UserInsertRequest, UserUpdateRequest>, IUserService
     {
         private readonly ICryptoService _cryptoService;
-        public UserService(AutoRentDbContext dbContext, MapsterMapper.IMapper mapper, IValidator<UserInsertRequest> insertValidator, IValidator<UserUpdateRequest> updateValidator, ICryptoService cryptoService)
+        private readonly IAuthenticatedUserAccessor _userAccessor;
+        public UserService(AutoRentDbContext dbContext, MapsterMapper.IMapper mapper, IValidator<UserInsertRequest> insertValidator, IValidator<UserUpdateRequest> updateValidator, ICryptoService cryptoService, IAuthenticatedUserAccessor userAccessor)
             : base(dbContext, mapper, insertValidator, updateValidator)
         {
             _cryptoService = cryptoService;
+            _userAccessor = userAccessor;
         }
 
 
@@ -90,7 +92,22 @@ namespace AutoRent.Services
             _dbContext.Users.Add(entity);
             await _dbContext.SaveChangesAsync();
 
-            return _mapper.Map<UserResponse>(entity);
+            var customerRole = await _dbContext.Roles.FirstOrDefaultAsync(r => r.Name == "Customer");
+            if (customerRole == null)
+            {
+                throw new ClinetException("Customer role is not configured.");
+            }
+
+            _dbContext.UserRoles.Add(new UserRole
+            {
+                UserId = entity.Id,
+                RoleId = customerRole.Id
+            });
+            await _dbContext.SaveChangesAsync();
+
+            var response = _mapper.Map<UserResponse>(entity);
+            response.Role = customerRole.Name;
+            return response;
         }
 
 
@@ -175,7 +192,13 @@ namespace AutoRent.Services
 
         public async Task ChangePasswordAsync(UserPasswordChangeRequest request)
         {
-            var user = _dbContext.Users.FirstOrDefault(u => u.Id == request.Id);
+            var userId = _userAccessor.GetUserId();
+            if (!userId.HasValue)
+            {
+                throw new ClinetException("User is not authenticated.");
+            }
+
+            var user = _dbContext.Users.FirstOrDefault(u => u.Id == userId.Value);
 
             if (user == null)
                 throw new Exception("User not found");

@@ -1,8 +1,8 @@
-﻿using Azure;
-using AutoRent.Model.Access;
+﻿using AutoRent.Model.Access;
 using AutoRent.Model.Requests;
 using AutoRent.Services;
 using AutoRent.WebAPI.Services.AccessManager;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AutoRent.WebAPI.Controllers
@@ -13,13 +13,19 @@ namespace AutoRent.WebAPI.Controllers
     {
         private readonly IAccessManager _accessManager;
         private readonly IUserService _userService;
+        private readonly IAuthenticatedUserAccessor _userAccessor;
 
-        public AccessController(IAccessManager accessManager, IUserService userService)
+        public AccessController(
+            IAccessManager accessManager,
+            IUserService userService,
+            IAuthenticatedUserAccessor userAccessor)
         {
             _accessManager = accessManager;
             _userService = userService;
+            _userAccessor = userAccessor;
         }
 
+        [AllowAnonymous]
         [HttpPost("Login")]
         public async Task<ActionResult> Login([FromBody] UserLoginRequest request)
         {
@@ -27,6 +33,7 @@ namespace AutoRent.WebAPI.Controllers
             return Ok(result);
         }
 
+        [AllowAnonymous]
         [HttpPost("LoginWithRefreshToken")]
         public async Task<ActionResult> LoginWithRefreshToken([FromBody] RefreshAccessTokenRequest request)
         {
@@ -34,11 +41,26 @@ namespace AutoRent.WebAPI.Controllers
             return Ok(result);
         }
 
+        [AllowAnonymous]
         [HttpPost("Register")]
         public async Task<IActionResult> Register([FromBody] UserInsertRequest request)
         {
             await _userService.InsertAsync(request);
             return Ok("You have registered successfully");
+        }
+
+        [Authorize]
+        [HttpPost("Logout")]
+        public async Task<IActionResult> Logout()
+        {
+            var userId = _userAccessor.GetUserId();
+            if (!userId.HasValue)
+            {
+                return Unauthorized();
+            }
+
+            await _accessManager.LogoutAsync(userId.Value);
+            return NoContent();
         }
     }
 }

@@ -8,9 +8,11 @@ using AutoRent.Services.Validators;
 using AutoRent.WebAPI.Filters;
 using AutoRent.WebAPI.Services;
 using AutoRent.WebAPI.Services.AccessManager;
+
 using FluentValidation;
 using Mapster;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
@@ -124,10 +126,36 @@ builder.Services.AddAuthentication(options => // dodavanje authentfikacije i aut
         ValidateAudience = true,
         ValidateLifetime = true,
         ValidateIssuerSigningKey = true,
-        ClockSkew = TimeSpan.Zero
+        ClockSkew = TimeSpan.Zero,
+        RoleClaimType = ClaimNames.Role
+    };
+    o.Events = new JwtBearerEvents
+    {
+        OnTokenValidated = async context =>
+        {
+            var userIdValue = context.Principal?.FindFirst(ClaimNames.Id)?.Value;
+            var tokenVersionValue = context.Principal?.FindFirst(ClaimNames.TokenVersion)?.Value;
+            if (!int.TryParse(userIdValue, out var userId) || !int.TryParse(tokenVersionValue, out var tokenVersion))
+            {
+                context.Fail("Invalid token.");
+                return;
+            }
+
+            var dbContext = context.HttpContext.RequestServices.GetRequiredService<AutoRentDbContext>();
+            var user = await dbContext.Users.FindAsync(userId);
+            if (user == null || !user.IsActive || user.TokenVersion != tokenVersion)
+            {
+                context.Fail("Token is no longer valid.");
+            }
+        }
     };
 });
-builder.Services.AddAuthorization();
+builder.Services.AddAuthorization(options =>
+{
+    options.FallbackPolicy = new AuthorizationPolicyBuilder()
+        .RequireAuthenticatedUser()
+        .Build();
+});
 
 
 builder.Services.AddEndpointsApiExplorer();

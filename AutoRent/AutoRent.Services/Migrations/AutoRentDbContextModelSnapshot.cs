@@ -543,6 +543,9 @@ namespace AutoRent.Services.Migrations
                     b.Property<string>("ProfileImageBase64")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int>("TokenVersion")
+                        .HasColumnType("int");
+
                     b.Property<string>("Username")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -563,6 +566,7 @@ namespace AutoRent.Services.Migrations
                             LastName = "Admin",
                             PasswordHash = "5kRBQg4Ufcx4hAknG7P9zhfLPvY=",
                             PasswordSalt = "FmvmUwPsJyRRffhNRQvbrA==",
+                            TokenVersion = 0,
                             Username = "admin1"
                         },
                         new
@@ -575,6 +579,7 @@ namespace AutoRent.Services.Migrations
                             LastName = "Admin",
                             PasswordHash = "GBoyh1WP+OMgGjqRj6vK6L1+oGc=",
                             PasswordSalt = "0AXpKx6xRp9xM42jCf/PiA==",
+                            TokenVersion = 0,
                             Username = "admin2"
                         },
                         new
@@ -587,6 +592,7 @@ namespace AutoRent.Services.Migrations
                             LastName = "Admin",
                             PasswordHash = "x6JHKCTQywdAzTcZxGWFvrKPORM=",
                             PasswordSalt = "IwhTfKQNgyqWfOlTqCDXrg==",
+                            TokenVersion = 0,
                             Username = "admin3"
                         },
                         new
@@ -599,6 +605,7 @@ namespace AutoRent.Services.Migrations
                             LastName = "Customer",
                             PasswordHash = "E0fA2/f9GZvIRRt/cgqQemG/Cog=",
                             PasswordSalt = "TiJxWTJcd7sBSiWNbhK9Vw==",
+                            TokenVersion = 0,
                             Username = "customer1"
                         },
                         new
@@ -611,6 +618,7 @@ namespace AutoRent.Services.Migrations
                             LastName = "Customer",
                             PasswordHash = "Ov4LxpWKXXV9dwMYvBgqODdzIt0=",
                             PasswordSalt = "KtWF6g7SemBqs4nVWV4Ziw==",
+                            TokenVersion = 0,
                             Username = "customer2"
                         },
                         new
@@ -623,6 +631,7 @@ namespace AutoRent.Services.Migrations
                             LastName = "Admin",
                             PasswordHash = "rG+G1psOmhdBesuOJGAOAgCnYAg=",
                             PasswordSalt = "/n+z6xjB7oH+N0XJ7W2pAA==",
+                            TokenVersion = 0,
                             Username = "desktop"
                         },
                         new
@@ -635,6 +644,7 @@ namespace AutoRent.Services.Migrations
                             LastName = "Customer",
                             PasswordHash = "R4f33y8HYQcRB6at4I7SthtYtL8=",
                             PasswordSalt = "gjW189uMvHPJanbNRf2tkA==",
+                            TokenVersion = 0,
                             Username = "mobile"
                         });
                 });

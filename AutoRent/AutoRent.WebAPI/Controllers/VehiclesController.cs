@@ -2,6 +2,7 @@ using AutoRent.Model.Requests;
 using AutoRent.Model.Responses;
 using AutoRent.Model.SearchObjects;
 using AutoRent.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AutoRent.WebAPI.Controllers;
@@ -51,6 +52,7 @@ public class VehiclesController : BaseCRUDController<VehicleResponse, VehicleSea
         }
     }
 
+    [Authorize(Roles = "Admin")]
     [HttpPost("{id}/images")]
     [RequestSizeLimit(6 * 1024 * 1024)]
     [Consumes("multipart/form-data")]
@@ -74,6 +76,7 @@ public class VehiclesController : BaseCRUDController<VehicleResponse, VehicleSea
         }
     }
 
+    [Authorize(Roles = "Admin")]
     [HttpPut("{id}/images/{imageId}/primary")]
     public async Task<IActionResult> SetPrimaryImage(int id, int imageId)
     {
@@ -88,6 +91,7 @@ public class VehiclesController : BaseCRUDController<VehicleResponse, VehicleSea
         }
     }
 
+    [Authorize(Roles = "Admin")]
     [HttpDelete("{id}/images/{imageId}")]
     public async Task<IActionResult> DeleteImage(int id, int imageId)
     {

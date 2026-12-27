@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using AutoRent.Services;
 using AutoRent.Model.SearchObjects;
@@ -23,6 +24,7 @@ public abstract class BaseCRUDController<TResponse, TSearch, TInsertRequest, TUp
     {
     }
 
+    [Authorize(Roles = "Admin")]
     [HttpPost]
     [ProducesResponseType(StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -32,6 +34,7 @@ public abstract class BaseCRUDController<TResponse, TSearch, TInsertRequest, TUp
         return result;
     }
 
+    [Authorize(Roles = "Admin")]
     [HttpPut("{id}")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -42,6 +45,7 @@ public abstract class BaseCRUDController<TResponse, TSearch, TInsertRequest, TUp
         return result;
     }
 
+    [Authorize(Roles = "Admin")]
     [HttpDelete("{id}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]

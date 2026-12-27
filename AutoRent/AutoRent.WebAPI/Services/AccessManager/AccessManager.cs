@@ -4,6 +4,7 @@ using AutoRent.Model.Exceptions;
 using AutoRent.Model.Responses;
 using AutoRent.Services;
 using AutoRent.Services.Database;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
@@ -18,13 +19,15 @@ namespace AutoRent.WebAPI.Services.AccessManager
         private readonly IConfiguration _configuration;
         private readonly ICryptoService _cryptoService;
         private readonly IRefreshTokenService _refreshTokenService;
+        private readonly AutoRentDbContext _dbContext;
 
-        public AccessManager(IUserService userService, IConfiguration configuration, ICryptoService cryptoService, IRefreshTokenService refreshTokenService)
+        public AccessManager(IUserService userService, IConfiguration configuration, ICryptoService cryptoService, IRefreshTokenService refreshTokenService, AutoRentDbContext dbContext)
         {
             _userService = userService;
             _configuration = configuration;
             _cryptoService = cryptoService;
             _refreshTokenService = refreshTokenService;
+            _dbContext = dbContext;
         }
 
         public async Task<UserLoginResponse> LoginAsync(UserLoginRequest request)
@@ -115,6 +118,19 @@ namespace AutoRent.WebAPI.Services.AccessManager
 
         }
 
+        public async Task LogoutAsync(int userId)
+        {
+            var user = await _dbContext.Users.FindAsync(userId);
+            if (user == null)
+            {
+                throw new ClinetException("User not found");
+            }
+
+            user.TokenVersion++;
+            await _dbContext.SaveChangesAsync();
+            await _refreshTokenService.DeleteAllUserRefreshTokensAsync(userId);
+        }
+
         private string GenerateToken(UserResponse user)
         {
             string secretKeyString = _configuration["JwtToken:SecretKey"] ?? string.Empty;
@@ -133,7 +149,8 @@ namespace AutoRent.WebAPI.Services.AccessManager
                     new Claim(ClaimNames.LastName, user.LastName ?? string.Empty),
                     new Claim(ClaimNames.Email, user.Email ?? string.Empty),
                     new Claim(ClaimNames.Role, user.Role ?? "user"),
-                    new Claim(ClaimNames.IsActive, user.IsActive.ToString())
+                    new Claim(ClaimNames.IsActive, user.IsActive.ToString()),
+                    new Claim(ClaimNames.TokenVersion, user.TokenVersion.ToString())
                 }),
                 Expires = DateTime.UtcNow.AddMinutes(durationInMinutes),
                 Issuer = issuer,
