@@ -656,6 +656,255 @@ namespace AutoRent.Services.Migrations
                         });
                 });
 
+            modelBuilder.Entity("AutoRent.Services.Database.Vehicle", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("CapacityKg")
+                        .HasColumnType("int");
+
+                    b.Property<int>("CategoryId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal>("DailyPrice")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<int>("FuelTypeId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int>("PickupLocationId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("RegistrationNumber")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<int?>("Seats")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TransmissionTypeId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CategoryId");
+
+                    b.HasIndex("FuelTypeId");
+
+                    b.HasIndex("PickupLocationId");
+
+                    b.HasIndex("RegistrationNumber")
+                        .IsUnique();
+
+                    b.HasIndex("TransmissionTypeId");
+
+                    b.ToTable("Vehicles");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            CategoryId = 1,
+                            CreatedAt = new DateTime(2026, 3, 9, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DailyPrice = 45m,
+                            Description = "Compact hatchback for city and highway trips.",
+                            FuelTypeId = 1,
+                            Name = "Volkswagen Golf",
+                            PickupLocationId = 1,
+                            RegistrationNumber = "A12-J-123",
+                            Seats = 5,
+                            Status = 1,
+                            TransmissionTypeId = 1
+                        },
+                        new
+                        {
+                            Id = 2,
+                            CategoryId = 2,
+                            CreatedAt = new DateTime(2026, 3, 9, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DailyPrice = 55m,
+                            Description = "Reliable compact sedan with hybrid drive.",
+                            FuelTypeId = 3,
+                            Name = "Toyota Corolla",
+                            PickupLocationId = 2,
+                            RegistrationNumber = "A23-E-456",
+                            Seats = 5,
+                            Status = 1,
+                            TransmissionTypeId = 2
+                        },
+                        new
+                        {
+                            Id = 3,
+                            CategoryId = 2,
+                            CreatedAt = new DateTime(2026, 3, 9, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DailyPrice = 60m,
+                            Description = "Spacious compact car for longer rentals.",
+                            FuelTypeId = 2,
+                            Name = "Skoda Octavia",
+                            PickupLocationId = 3,
+                            RegistrationNumber = "E45-M-789",
+                            Seats = 5,
+                            Status = 1,
+                            TransmissionTypeId = 1
+                        },
+                        new
+                        {
+                            Id = 4,
+                            CategoryId = 3,
+                            CreatedAt = new DateTime(2026, 3, 9, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DailyPrice = 85m,
+                            Description = "SUV with extra luggage space.",
+                            FuelTypeId = 2,
+                            Name = "Hyundai Tucson",
+                            PickupLocationId = 4,
+                            RegistrationNumber = "A67-K-321",
+                            Seats = 5,
+                            Status = 1,
+                            TransmissionTypeId = 2
+                        },
+                        new
+                        {
+                            Id = 5,
+                            CategoryId = 4,
+                            CreatedAt = new DateTime(2026, 3, 9, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DailyPrice = 95m,
+                            Description = "Passenger van for groups and airport transfers.",
+                            FuelTypeId = 2,
+                            Name = "Mercedes Vito",
+                            PickupLocationId = 1,
+                            RegistrationNumber = "J12-A-654",
+                            Seats = 8,
+                            Status = 1,
+                            TransmissionTypeId = 1
+                        },
+                        new
+                        {
+                            Id = 6,
+                            CapacityKg = 2500,
+                            CategoryId = 5,
+                            CreatedAt = new DateTime(2026, 3, 9, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DailyPrice = 120m,
+                            Description = "Warehouse forklift with 2500 kg capacity.",
+                            FuelTypeId = 2,
+                            Name = "Toyota 8FG",
+                            PickupLocationId = 2,
+                            RegistrationNumber = "WH-FL-001",
+                            Status = 3,
+                            TransmissionTypeId = 2
+                        },
+                        new
+                        {
+                            Id = 7,
+                            CapacityKg = 1700,
+                            CategoryId = 6,
+                            CreatedAt = new DateTime(2026, 3, 9, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DailyPrice = 180m,
+                            Description = "Light excavator for small construction jobs.",
+                            FuelTypeId = 2,
+                            Name = "CAT 301.7",
+                            PickupLocationId = 3,
+                            RegistrationNumber = "EX-CAT-017",
+                            Status = 1,
+                            TransmissionTypeId = 1
+                        },
+                        new
+                        {
+                            Id = 8,
+                            CategoryId = 1,
+                            CreatedAt = new DateTime(2026, 3, 9, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DailyPrice = 40m,
+                            Description = "Economy hatchback currently on rent.",
+                            FuelTypeId = 1,
+                            Name = "Renault Clio",
+                            PickupLocationId = 5,
+                            RegistrationNumber = "A89-T-111",
+                            Seats = 5,
+                            Status = 2,
+                            TransmissionTypeId = 1
+                        },
+                        new
+                        {
+                            Id = 9,
+                            CategoryId = 2,
+                            CreatedAt = new DateTime(2026, 3, 9, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DailyPrice = 70m,
+                            Description = "Comfortable compact car for business trips.",
+                            FuelTypeId = 2,
+                            Name = "Volkswagen Passat",
+                            PickupLocationId = 6,
+                            RegistrationNumber = "A34-B-222",
+                            Seats = 5,
+                            Status = 1,
+                            TransmissionTypeId = 2
+                        },
+                        new
+                        {
+                            Id = 10,
+                            CategoryId = 2,
+                            CreatedAt = new DateTime(2026, 3, 9, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DailyPrice = 110m,
+                            Description = "Electric compact sedan.",
+                            FuelTypeId = 4,
+                            Name = "Tesla Model 3",
+                            PickupLocationId = 2,
+                            RegistrationNumber = "A56-C-333",
+                            Seats = 5,
+                            Status = 1,
+                            TransmissionTypeId = 2
+                        },
+                        new
+                        {
+                            Id = 11,
+                            CategoryId = 4,
+                            CreatedAt = new DateTime(2026, 3, 9, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DailyPrice = 90m,
+                            Description = "Cargo van currently in service.",
+                            FuelTypeId = 2,
+                            Name = "Ford Transit",
+                            PickupLocationId = 4,
+                            RegistrationNumber = "A78-D-444",
+                            Seats = 3,
+                            Status = 3,
+                            TransmissionTypeId = 1
+                        },
+                        new
+                        {
+                            Id = 12,
+                            CategoryId = 3,
+                            CreatedAt = new DateTime(2026, 3, 9, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DailyPrice = 80m,
+                            Description = "Hybrid SUV for mixed city and mountain roads.",
+                            FuelTypeId = 3,
+                            Name = "Kia Sportage",
+                            PickupLocationId = 5,
+                            RegistrationNumber = "A90-E-555",
+                            Seats = 5,
+                            Status = 1,
+                            TransmissionTypeId = 2
+                        });
+                });
+
             modelBuilder.Entity("AutoRent.Services.Database.VehicleCategory", b =>
                 {
                     b.Property<int>("Id")
@@ -729,6 +978,166 @@ namespace AutoRent.Services.Migrations
                         });
                 });
 
+            modelBuilder.Entity("AutoRent.Services.Database.VehicleImage", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Base64Content")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("FileName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<bool>("IsPrimary")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("VehicleId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("VehicleId");
+
+                    b.ToTable("VehicleImages");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Base64Content = "iVBORw0KGgoAAAANSUhEUgAAAHgAAABQCAYAAADSm7GJAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAG3SURBVHhe7dg9bsIwAEBhjtMr0asw5RaMHbhAJU6A2JG4ASydcwJX+WnlxImEI0jdpxfpDVhOlk+OHTZv7x/BuG3GA8ZKYHgCwxMYnsDwBIYnMDyB4QkMT2B4AsMTGJ7A8ASGJzA8geEJDE9geALDExiewPAEhicwPIHhCQxPYHgCwxMYnsDwBIYnMDyB4f0ZcHUJIVxOw/HdNdxDd5336T2WX0HAp3AW9umVA9yu3jocdulcW57A8BYBb491v1M2Vx0O+wmc/S2a01y3UEXPiIGHz0vn2vKygTuMGKDbO1voHribMwRvQaP7XMHrlAk8cxAa4MzM6cfvx8/2t8DrlAc8hxCPz80ZoQq8TguAJ/ZHgYttAfDE67c9UD32iv4ZF3id8oAnDktZh6yva9jGvwV+ednATR1y9EkzgZN8+kS4v88Q+OUtAk4Sp9ieAtyu1tEKtTLKBq4uo5Xa/2OVHqqshLKBk71V3KLLBrb/lcDwBIYnMDyB4QkMT2B4AsMTGJ7A8ASGJzA8geEJDE9geALDExiewPAEhicwPIHhCQxPYHgCwxMYnsDwBIYnMDyB4QkMT2B43+cUnZdZTZpiAAAAAElFTkSuQmCC",
+                            ContentType = "image/png",
+                            CreatedAt = new DateTime(2026, 3, 9, 0, 0, 0, 0, DateTimeKind.Utc),
+                            FileName = "golf.png",
+                            IsPrimary = true,
+                            VehicleId = 1
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Base64Content = "iVBORw0KGgoAAAANSUhEUgAAAHgAAABQCAYAAADSm7GJAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAHWSURBVHhe7dfBjYJAGEBha7IhqqEWGrABL1wtwKMHC7CAfyNIMgwMCHvy8UxezMw4ZMMnyJ4u53MYt1M+YawEhicwPIHhCQxPYHgCwxMYnsDwBIYnMDyB4QkMT2B4AsMTGJ7A8ASGJzA8geEJDE9geALDExiewPAEhicwPIHhCQxPYHgCwxMY3k8B39qIaOvi2KYJDE9geALD2wdcv89s8no0cS2tRRu3ZO+A0r1HxKupysct7C2NL+c6ngv7j9hm4GvzeIvGvRrmqri3PfB07YOQnOgB9lmvHbewdwH42rTT/emX74BtBO6vkBxnea2fH67U+ZO+Ye8C8KTujnDsq3gbcNXEK7vKvllLIWZRdu7Nx+/6O0H6EngyWayDKJywnUj/2Tsef35/J88Dhb/3IG0DLt5Kl9bG8znS3GdK8/ne0XgOc27uYG0EnnsY+uIhK7mqcqTycdf3jsbdXSD9kgxP1AJPJtfKf+fSf3XytfyBKkdaOu7a3nw83t/GzSt4H7D9TgLDExiewPAEhicwPIHhCQxPYHgCwxMYnsDwBIYnMDyB4QkMT2B4AsMTGJ7A8ASGJzA8geEJDE9geALDExiewPAEhicwPIHhCQxPYHgCwxMY3h/ANHxcmkuo4wAAAABJRU5ErkJggg==",
+                            ContentType = "image/png",
+                            CreatedAt = new DateTime(2026, 3, 9, 0, 0, 0, 0, DateTimeKind.Utc),
+                            FileName = "corolla.png",
+                            IsPrimary = true,
+                            VehicleId = 2
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Base64Content = "iVBORw0KGgoAAAANSUhEUgAAAHgAAABQCAYAAADSm7GJAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAIhSURBVHhe7dbNbepAFEDh1JQiXhtUwD4NsI6UJpCyoAZWLFwADURZUcR98l+efWeMcKREescH6SwYhiHyF4/n6fnlTxi3pzxgrASGJzA8geEJDE9geALDExiewPAEhicwPIHhCQxPYHgCwxMYnsDwBIYnMDyB4QkMT2B4AsMTGJ7A8ASGJzA8geEJDE9geALDExgeAvhwjYjbKXaVz7aewPB+H/i9iYgmDnncfiSB4X0PuEOavipgec7tFMd2K529xu+9xqU6Pmy/19f0N+zjeIv4OO8X5iyvt7VWA+/OnxHxGce3f2PdBZ5cxHLOPo7X4RlZuYN356Zcb3ymVubnsQx8d72NtRK4vzMu7/Xx/o5amjNUA8vN5pTrZdD8vuiR34S2DvjtFB/p7h37ush35nQtXOz+rq9vq91nX4AteGUHScD31ttSPwR852IWwMPzcrqF5jnTNdvP0nY7B35gvQ21DriyXZbjS3OG8sXO76tj/aGqXbPFHA9XYzPg4rsLYxtpJXDtAFUeYso5k0NW3gW699N/iPEEXEG6NnHJ4xn40fU20mrgtuL5Vjmh5jnTu64/dbev/qLP5zZxqN5xA1TlMJWfwY+tt42+BWz/TwLDExiewPAEhicwPIHhCQxPYHgCwxMYnsDwBIYnMDyB4QkMT2B4AsMTGJ7A8ASGJzA8geEJDE9geALDExiewPAEhicwPIHhCQxPYHgCwxMY3l+nt8C3QoMMUQAAAABJRU5ErkJggg==",
+                            ContentType = "image/png",
+                            CreatedAt = new DateTime(2026, 3, 9, 0, 0, 0, 0, DateTimeKind.Utc),
+                            FileName = "octavia.png",
+                            IsPrimary = true,
+                            VehicleId = 3
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Base64Content = "iVBORw0KGgoAAAANSUhEUgAAAHgAAABQCAYAAADSm7GJAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAHMSURBVHhe7dcBToMwAEDRnWSX6nk4DFfhKFykBkqlLXQONYv+fZOfmG5FwqMVbvf7PRq3WztgrASGJzA8geEJDE9geALDExiewPAEhicwPIHhCQxPYHgCwxMYnsDwBIYnMDyB4QkMT2B4AsMTGJ7A8ASGJzA8geEJDE9geALDExiewPAEhncdeJhijFMc2nH7kwkM7xLwalv9LNAhjnOM01B/NyyD8xhDeYz2APnzMMb5bLw3r7nB0j03pL/Z+c67dgl47bCCnwNOF3+OYyjmTcvnQ0w+7XhvXr7R9nPI/vMYqnNa0A/n/2a9CLhFLFpXbw2415uXxjPoekqnq95V/Brgh4jF1t+uuAfz8rbc/v7Z4TzfsxcCf3Wxt221hBb4x/0a8P7/L1Vvm72t9qQ0cUPtzavHBe53HfhkVaUHoeJi5j33mYesMMapvDkamOO89uYR+FHXgavXpXwBi+1122Lbp+il+jVmW/XtK9IJSjuvPa7A/b4FbP8ngeEJDE9geALDExiewPAEhicwPIHhCQxPYHgCwxMYnsDwBIYnMDyB4QkMT2B4AsMTGJ7A8ASGJzA8geEJDE9geALDExiewPAEhicwPIHhCQzvA2WG+nqCokCIAAAAAElFTkSuQmCC",
+                            ContentType = "image/png",
+                            CreatedAt = new DateTime(2026, 3, 9, 0, 0, 0, 0, DateTimeKind.Utc),
+                            FileName = "tucson.png",
+                            IsPrimary = true,
+                            VehicleId = 4
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Base64Content = "iVBORw0KGgoAAAANSUhEUgAAAHgAAABQCAYAAADSm7GJAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAGrSURBVHhe7djNbcJAFABh6uScLnykCZ+owge6sKjCdPEi/yTA7pLIZiHKaJBGgmfM5fOubHb7/UcYt106MFYCwxMYnsDwBIYnMDyB4QkMT2B4AsMTGJ7A8ASGJzA8geEJDE9geALDExiewPAEhicwPIHhCQxPYHgCwxMYnsDwBIYnMDyB4QkMrzpw20fEcIqmcMzen8DwqgNnteeIOEebzu0tCQxvFfC0/fbHZH6IbogYukP2nen93esGeoJ/cMyqtQq4uBqTWXYRFM5puktEXKJrrrP5YhC5duuA98eY/NrrLAVNP+fA+W/czr92AqvTSuBl9X0DjiiFlfgTcHOKITnn4bn2dKuBZ6AFbMRLHokyJIH/tPXAy03VuMWOIOmWmiGlwL9s0fncnmkD8ILWn6Mv3BRlwIUV+/Amyz9IqrcNeFltpe00A757XLpeEDPyzUvcl7QR2P5LAsMTGJ7A8ASGJzA8geEJDE9geALDExiewPAEhicwPIHhCQxPYHgCwxMYnsDwBIYnMDyB4QkMT2B4AsMTGJ7A8ASGJzA8geEJDE9geALDExjeJ22b+P2F/GxNAAAAAElFTkSuQmCC",
+                            ContentType = "image/png",
+                            CreatedAt = new DateTime(2026, 3, 9, 0, 0, 0, 0, DateTimeKind.Utc),
+                            FileName = "vito.png",
+                            IsPrimary = true,
+                            VehicleId = 5
+                        },
+                        new
+                        {
+                            Id = 6,
+                            Base64Content = "iVBORw0KGgoAAAANSUhEUgAAAHgAAABQCAYAAADSm7GJAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAIESURBVHhe7djBbcIwGEDhTtKlOg+7lBFYgRG4cQy3HnPj5qomAfPbKQrk0L48pKfKNqFWvgZC3w6f78m4vcUJYyUwPIHhCQxPYHgCwxMYnsDwBIYnMDyB4QkMT2B4AsMTGJ7A8ASGJzA8geEJDE9geALDExiewPAEhicwPIHhCQxPYHgCwxMYnsDwngPebdM5XR79vrE+o65LKXWban5qPY/7bTqWz1twP7SeAN6kfsETGQFjcb0GXnY/tOYD56vllL52jbUnioCxR+vN/ez3KaV96uJzV5jA8GYBHw+n4ZNufBQnMZ/UibUCKv9MKZ0PH3fz8XdMrZfj1n764fXLuTVDzwLONa6Yy4m+n7tA3k7uCBs/K+8A8x9J43UmgKf24xV8awHgqZucy/zdlRjvfkuw4R0gvk4EjeN6PwKXvQ4cx0UlRgVTPqc/5a85Ebd1XBw3f7/A1/4U8Hi1V+sCP93rwA/eosf5CmboOj/8syIix+PiuN6PwGULAP9yk1V85lYwrfkGcjwujlv7ac6ttEWAf6q+soQbqgpman78ujUcH9fjeGo/+Xn5se4reT6w/asEhicwPIHhCQxPYHgCwxMYnsDwBIYnMDyB4QkMT2B4AsMTGJ7A8ASGJzA8geEJDE9geALDExiewPAEhicwPIHhCQxPYHgCwxMYnsDwBIYnMLxvlTTi5Iou9rgAAAAASUVORK5CYII=",
+                            ContentType = "image/png",
+                            CreatedAt = new DateTime(2026, 3, 9, 0, 0, 0, 0, DateTimeKind.Utc),
+                            FileName = "forklift.png",
+                            IsPrimary = true,
+                            VehicleId = 6
+                        },
+                        new
+                        {
+                            Id = 7,
+                            Base64Content = "iVBORw0KGgoAAAANSUhEUgAAAHgAAABQCAYAAADSm7GJAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAJPSURBVHhe7ZYxjsIwEEU5xF6Lq2zPFTjEVhyDIuW2iJIKiQqJlnZWCZjY40kIVMvLj/SKjDPBzPM4Xvx+f5ngsvABwUKC4UgwHAmGI8FwJBiOBMORYDgSDEeC4UgwHAmGI8FwJBiOBMORYDgSDEeC4UgwHAmGI8FwJBiOBMORYDgSDEeC4UgwHAmGI8FwJBiOBMORYDgSDEeC4cxH8KYxs8YOPg5HguG8JXi3PVp+XTZ5/GintX82K2xX6Ow6/9iuG1vZpRjocw57M9uv3DyWdjqbXbfL+/2T/IGxaj5uEaTfTu/of+8zeFlwJWz9Y9dMciGjG+uF1wtgaaf9TfBu2xQLo3tPkh91n4uN5gfPx/NJi6FeHOn/fRovCm67pCxISyw17rDJhSqE1LlxVw/lB/fBO/N4mne1UD6M1wTfuzW8siI8tvC8MK6bI/zWX3boMRMaL7Sx/ErwyHzyxfN0If1z3hAcF6UgfdcqwW6bfXD/fo5tqXl+O1Z01YR8fz/yX+YreHBb88+8uEX74oex2/va/LboxWGnejaI+fvB+ZTxmQlOhw5/Uk4HnJuER0G6ok44ZLmDWn8iDqTtG7v4+JT8oGPr+dTf3NkJbkkny8eVb2eu+D7mv5OpE8t4Y4eq41ru4oKCT8nv5z08H3+gmqVg8TlIMBwJhiPBcCQYjgTDkWA4EgxHguFIMBwJhiPBcCQYjgTDkWA4EgxHguFIMBwJhiPBcCQYjgTDkWA4EgxHguFIMBwJhiPBcCQYjgTDkWA4EgxHguFIMBwJhvMHGq0PR+BtiDAAAAAASUVORK5CYII=",
+                            ContentType = "image/png",
+                            CreatedAt = new DateTime(2026, 3, 9, 0, 0, 0, 0, DateTimeKind.Utc),
+                            FileName = "excavator.png",
+                            IsPrimary = true,
+                            VehicleId = 7
+                        },
+                        new
+                        {
+                            Id = 8,
+                            Base64Content = "iVBORw0KGgoAAAANSUhEUgAAAHgAAABQCAYAAADSm7GJAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAF/SURBVHhe7djBbYNAEEBRV+duqIU+cuDuDiwKcAWmATcwUYKthAGsLFli5esjvcOuGC5fXq18OB7fQlyHvCEWA8MZGM7AcAaGMzCcgeEMDGdgOAPDGRjOwHAGhjMwnIHhDAxnYDgDwxkYzsBwBoYzMJyB4QwMZ2A4A8MZGM7AcAaGMzCcgeEMDFc1cNtHRH+erodLNAvv6m8YGG7XwHo9A8NtC9xeY/Lcj+EcOK8XZ+Mabf6+qikO3HS3iLhF1zz2TtH1Pws8n72/Y+TdFAY+x2ezNu+PctDpem123B+60+x7+r2ywM0lhvQL/O5p4CezeU71bAi8fpzmUAZ+vbLAq8fsKIcqOaLn+6qhMPDSRanCJcs/Q3ZTHPjDGOrreVyQctC8Xpo17r42Bdb/YWA4A8MZGM7AcAaGMzCcgeEMDGdgOAPDGRjOwHAGhjMwnIHhDAxnYDgDwxkYzsBwBoYzMJyB4QwMZ2A4A8MZGM7AcAaGMzCcgeEMDGdgOAPDvQMrNlEKqZb46AAAAABJRU5ErkJggg==",
+                            ContentType = "image/png",
+                            CreatedAt = new DateTime(2026, 3, 9, 0, 0, 0, 0, DateTimeKind.Utc),
+                            FileName = "clio.png",
+                            IsPrimary = true,
+                            VehicleId = 8
+                        },
+                        new
+                        {
+                            Id = 9,
+                            Base64Content = "iVBORw0KGgoAAAANSUhEUgAAAHgAAABQCAYAAADSm7GJAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAIhSURBVHhe7dbNbepAFEDh1JQiXhtUwD4NsI6UJpCyoAZWLFwADURZUcR98l+efWeMcKREescH6SwYhiHyF4/n6fnlTxi3pzxgrASGJzA8geEJDE9geALDExiewPAEhicwPIHhCQxPYHgCwxMYnsDwBIYnMDyB4QkMT2B4AsMTGJ7A8ASGJzA8geEJDE9geALDExgeAvhwjYjbKXaVz7aewPB+H/i9iYgmDnncfiSB4X0PuEOavipgec7tFMd2K529xu+9xqU6Pmy/19f0N+zjeIv4OO8X5iyvt7VWA+/OnxHxGce3f2PdBZ5cxHLOPo7X4RlZuYN356Zcb3ymVubnsQx8d72NtRK4vzMu7/Xx/o5amjNUA8vN5pTrZdD8vuiR34S2DvjtFB/p7h37ush35nQtXOz+rq9vq91nX4AteGUHScD31ttSPwR852IWwMPzcrqF5jnTNdvP0nY7B35gvQ21DriyXZbjS3OG8sXO76tj/aGqXbPFHA9XYzPg4rsLYxtpJXDtAFUeYso5k0NW3gW699N/iPEEXEG6NnHJ4xn40fU20mrgtuL5Vjmh5jnTu64/dbev/qLP5zZxqN5xA1TlMJWfwY+tt42+BWz/TwLDExiewPAEhicwPIHhCQxPYHgCwxMYnsDwBIYnMDyB4QkMT2B4AsMTGJ7A8ASGJzA8geEJDE9geALDExiewPAEhicwPIHhCQxPYHgCwxMY3l+nt8C3QoMMUQAAAABJRU5ErkJggg==",
+                            ContentType = "image/png",
+                            CreatedAt = new DateTime(2026, 3, 9, 0, 0, 0, 0, DateTimeKind.Utc),
+                            FileName = "passat.png",
+                            IsPrimary = true,
+                            VehicleId = 9
+                        },
+                        new
+                        {
+                            Id = 10,
+                            Base64Content = "iVBORw0KGgoAAAANSUhEUgAAAHgAAABQCAYAAADSm7GJAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAHWSURBVHhe7dfBjYJAGEBha7IhqqEWGrABL1wtwKMHC7CAfyNIMgwMCHvy8UxezMw4ZMMnyJ4u53MYt1M+YawEhicwPIHhCQxPYHgCwxMYnsDwBIYnMDyB4QkMT2B4AsMTGJ7A8ASGJzA8geEJDE9geALDExiewPAEhicwPIHhCQxPYHgCwxMY3k8B39qIaOvi2KYJDE9geALD2wdcv89s8no0cS2tRRu3ZO+A0r1HxKupysct7C2NL+c6ngv7j9hm4GvzeIvGvRrmqri3PfB07YOQnOgB9lmvHbewdwH42rTT/emX74BtBO6vkBxnea2fH67U+ZO+Ye8C8KTujnDsq3gbcNXEK7vKvllLIWZRdu7Nx+/6O0H6EngyWayDKJywnUj/2Tsef35/J88Dhb/3IG0DLt5Kl9bG8znS3GdK8/ne0XgOc27uYG0EnnsY+uIhK7mqcqTycdf3jsbdXSD9kgxP1AJPJtfKf+fSf3XytfyBKkdaOu7a3nw83t/GzSt4H7D9TgLDExiewPAEhicwPIHhCQxPYHgCwxMYnsDwBIYnMDyB4QkMT2B4AsMTGJ7A8ASGJzA8geEJDE9geALDExiewPAEhicwPIHhCQxPYHgCwxMY3h/ANHxcmkuo4wAAAABJRU5ErkJggg==",
+                            ContentType = "image/png",
+                            CreatedAt = new DateTime(2026, 3, 9, 0, 0, 0, 0, DateTimeKind.Utc),
+                            FileName = "tesla.png",
+                            IsPrimary = true,
+                            VehicleId = 10
+                        },
+                        new
+                        {
+                            Id = 11,
+                            Base64Content = "iVBORw0KGgoAAAANSUhEUgAAAHgAAABQCAYAAADSm7GJAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAGrSURBVHhe7djNbcJAFABh6uScLnykCZ+owge6sKjCdPEi/yTA7pLIZiHKaJBGgmfM5fOubHb7/UcYt106MFYCwxMYnsDwBIYnMDyB4QkMT2B4AsMTGJ7A8ASGJzA8geEJDE9geALDExiewPAEhicwPIHhCQxPYHgCwxMYnsDwBIYnMDyB4QkMrzpw20fEcIqmcMzen8DwqgNnteeIOEebzu0tCQxvFfC0/fbHZH6IbogYukP2nen93esGeoJ/cMyqtQq4uBqTWXYRFM5puktEXKJrrrP5YhC5duuA98eY/NrrLAVNP+fA+W/czr92AqvTSuBl9X0DjiiFlfgTcHOKITnn4bn2dKuBZ6AFbMRLHokyJIH/tPXAy03VuMWOIOmWmiGlwL9s0fncnmkD8ILWn6Mv3BRlwIUV+/Amyz9IqrcNeFltpe00A757XLpeEDPyzUvcl7QR2P5LAsMTGJ7A8ASGJzA8geEJDE9geALDExiewPAEhicwPIHhCQxPYHgCwxMYnsDwBIYnMDyB4QkMT2B4AsMTGJ7A8ASGJzA8geEJDE9geALDExjeJ22b+P2F/GxNAAAAAElFTkSuQmCC",
+                            ContentType = "image/png",
+                            CreatedAt = new DateTime(2026, 3, 9, 0, 0, 0, 0, DateTimeKind.Utc),
+                            FileName = "transit.png",
+                            IsPrimary = true,
+                            VehicleId = 11
+                        },
+                        new
+                        {
+                            Id = 12,
+                            Base64Content = "iVBORw0KGgoAAAANSUhEUgAAAHgAAABQCAYAAADSm7GJAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAHMSURBVHhe7dcBToMwAEDRnWSX6nk4DFfhKFykBkqlLXQONYv+fZOfmG5FwqMVbvf7PRq3WztgrASGJzA8geEJDE9geALDExiewPAEhicwPIHhCQxPYHgCwxMYnsDwBIYnMDyB4QkMT2B4AsMTGJ7A8ASGJzA8geEJDE9geALDExiewPAEhncdeJhijFMc2nH7kwkM7xLwalv9LNAhjnOM01B/NyyD8xhDeYz2APnzMMb5bLw3r7nB0j03pL/Z+c67dgl47bCCnwNOF3+OYyjmTcvnQ0w+7XhvXr7R9nPI/vMYqnNa0A/n/2a9CLhFLFpXbw2415uXxjPoekqnq95V/Brgh4jF1t+uuAfz8rbc/v7Z4TzfsxcCf3Wxt221hBb4x/0a8P7/L1Vvm72t9qQ0cUPtzavHBe53HfhkVaUHoeJi5j33mYesMMapvDkamOO89uYR+FHXgavXpXwBi+1122Lbp+il+jVmW/XtK9IJSjuvPa7A/b4FbP8ngeEJDE9geALDExiewPAEhicwPIHhCQxPYHgCwxMYnsDwBIYnMDyB4QkMT2B4AsMTGJ7A8ASGJzA8geEJDE9geALDExiewPAEhicwPIHhCQzvA2WG+nqCokCIAAAAAElFTkSuQmCC",
+                            ContentType = "image/png",
+                            CreatedAt = new DateTime(2026, 3, 9, 0, 0, 0, 0, DateTimeKind.Utc),
+                            FileName = "sportage.png",
+                            IsPrimary = true,
+                            VehicleId = 12
+                        });
+                });
+
             modelBuilder.Entity("AutoRent.Services.Database.City", b =>
                 {
                     b.HasOne("AutoRent.Services.Database.Country", "Country")
@@ -781,6 +1190,52 @@ namespace AutoRent.Services.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("AutoRent.Services.Database.Vehicle", b =>
+                {
+                    b.HasOne("AutoRent.Services.Database.VehicleCategory", "Category")
+                        .WithMany()
+                        .HasForeignKey("CategoryId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("AutoRent.Services.Database.FuelType", "FuelType")
+                        .WithMany()
+                        .HasForeignKey("FuelTypeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("AutoRent.Services.Database.PickupLocation", "PickupLocation")
+                        .WithMany()
+                        .HasForeignKey("PickupLocationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("AutoRent.Services.Database.TransmissionType", "TransmissionType")
+                        .WithMany()
+                        .HasForeignKey("TransmissionTypeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Category");
+
+                    b.Navigation("FuelType");
+
+                    b.Navigation("PickupLocation");
+
+                    b.Navigation("TransmissionType");
+                });
+
+            modelBuilder.Entity("AutoRent.Services.Database.VehicleImage", b =>
+                {
+                    b.HasOne("AutoRent.Services.Database.Vehicle", "Vehicle")
+                        .WithMany("Images")
+                        .HasForeignKey("VehicleId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Vehicle");
+                });
+
             modelBuilder.Entity("AutoRent.Services.Database.City", b =>
                 {
                     b.Navigation("PickupLocations");
@@ -801,6 +1256,11 @@ namespace AutoRent.Services.Migrations
                     b.Navigation("RefreshTokens");
 
                     b.Navigation("UserRoles");
+                });
+
+            modelBuilder.Entity("AutoRent.Services.Database.Vehicle", b =>
+                {
+                    b.Navigation("Images");
                 });
 #pragma warning restore 612, 618
         }

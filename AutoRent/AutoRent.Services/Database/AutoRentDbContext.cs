@@ -20,6 +20,8 @@ namespace AutoRent.Services.Database
         public DbSet<FuelType> FuelTypes { get; set; }
         public DbSet<TransmissionType> TransmissionTypes { get; set; }
         public DbSet<PickupLocation> PickupLocations { get; set; }
+        public DbSet<Vehicle> Vehicles { get; set; }
+        public DbSet<VehicleImage> VehicleImages { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

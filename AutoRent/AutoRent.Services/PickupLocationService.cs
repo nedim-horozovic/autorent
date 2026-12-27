@@ -84,6 +84,23 @@ namespace AutoRent.Services
             return await GetByIdAsync(id);
         }
 
+        public override async Task DeleteAsync(int id)
+        {
+            var entity = await _dbContext.PickupLocations.FindAsync(id);
+            if (entity == null)
+            {
+                throw new KeyNotFoundException($"Pickup location with id {id} not found.");
+            }
+
+            if (await _dbContext.Vehicles.AnyAsync(v => v.PickupLocationId == id))
+            {
+                throw new ClinetException("Pickup location cannot be deleted because it is used by one or more vehicles.");
+            }
+
+            _dbContext.PickupLocations.Remove(entity);
+            await _dbContext.SaveChangesAsync();
+        }
+
         private async Task EnsureCityExistsAsync(int cityId)
         {
             if (!await _dbContext.Cities.AnyAsync(c => c.Id == cityId))

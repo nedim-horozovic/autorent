@@ -52,6 +52,23 @@ namespace AutoRent.Services
             return await base.UpdateAsync(id, request);
         }
 
+        public override async Task DeleteAsync(int id)
+        {
+            var entity = await _dbContext.VehicleCategories.FindAsync(id);
+            if (entity == null)
+            {
+                throw new KeyNotFoundException($"Category with id {id} not found.");
+            }
+
+            if (await _dbContext.Vehicles.AnyAsync(v => v.CategoryId == id))
+            {
+                throw new ClinetException("Category cannot be deleted because it is used by one or more vehicles.");
+            }
+
+            _dbContext.VehicleCategories.Remove(entity);
+            await _dbContext.SaveChangesAsync();
+        }
+
         private async Task EnsureUniqueAsync(string name, int? currentId)
         {
             var normalizedName = name.Trim();

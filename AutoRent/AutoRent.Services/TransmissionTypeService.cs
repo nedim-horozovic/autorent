@@ -50,6 +50,23 @@ namespace AutoRent.Services
             return await base.UpdateAsync(id, request);
         }
 
+        public override async Task DeleteAsync(int id)
+        {
+            var entity = await _dbContext.TransmissionTypes.FindAsync(id);
+            if (entity == null)
+            {
+                throw new KeyNotFoundException($"Transmission type with id {id} not found.");
+            }
+
+            if (await _dbContext.Vehicles.AnyAsync(v => v.TransmissionTypeId == id))
+            {
+                throw new ClinetException("Transmission type cannot be deleted because it is used by one or more vehicles.");
+            }
+
+            _dbContext.TransmissionTypes.Remove(entity);
+            await _dbContext.SaveChangesAsync();
+        }
+
         private async Task EnsureUniqueAsync(string name, int? currentId)
         {
             var normalizedName = name.Trim();

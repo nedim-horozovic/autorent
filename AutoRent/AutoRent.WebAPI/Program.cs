@@ -75,6 +75,7 @@ builder.Services.AddScoped<IVehicleCategoryService, VehicleCategoryService>();
 builder.Services.AddScoped<IFuelTypeService, FuelTypeService>();
 builder.Services.AddScoped<ITransmissionTypeService, TransmissionTypeService>();
 builder.Services.AddScoped<IPickupLocationService, PickupLocationService>();
+builder.Services.AddScoped<IVehicleService, VehicleService>();
 
 
 builder.Services.AddScoped<IRefreshTokenService, RefreshTokenService>();
@@ -99,6 +100,8 @@ builder.Services.AddScoped<IValidator<TransmissionTypeInsertRequest>, Transmissi
 builder.Services.AddScoped<IValidator<TransmissionTypeUpdateRequest>, TransmissionTypeUpdateValidator>();
 builder.Services.AddScoped<IValidator<PickupLocationInsertRequest>, PickupLocationInsertValidator>();
 builder.Services.AddScoped<IValidator<PickupLocationUpdateRequest>, PickupLocationUpdateValidator>();
+builder.Services.AddScoped<IValidator<VehicleInsertRequest>, VehicleInsertValidator>();
+builder.Services.AddScoped<IValidator<VehicleUpdateRequest>, VehicleUpdateValidator>();
 
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();

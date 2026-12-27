@@ -59,6 +59,48 @@ namespace AutoRent.Services.Database
             modelBuilder.Entity<PickupLocation>()
                 .HasIndex(p => p.Name)
                 .IsUnique();
+
+            modelBuilder.Entity<Vehicle>()
+                .Property(v => v.DailyPrice)
+                .HasPrecision(18, 2);
+
+            modelBuilder.Entity<Vehicle>()
+                .HasIndex(v => v.RegistrationNumber)
+                .IsUnique();
+
+            modelBuilder.Entity<Vehicle>()
+                .HasOne(v => v.Category)
+                .WithMany()
+                .HasForeignKey(v => v.CategoryId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<Vehicle>()
+                .HasOne(v => v.FuelType)
+                .WithMany()
+                .HasForeignKey(v => v.FuelTypeId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<Vehicle>()
+                .HasOne(v => v.TransmissionType)
+                .WithMany()
+                .HasForeignKey(v => v.TransmissionTypeId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<Vehicle>()
+                .HasOne(v => v.PickupLocation)
+                .WithMany()
+                .HasForeignKey(v => v.PickupLocationId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<VehicleImage>()
+                .HasOne(i => i.Vehicle)
+                .WithMany(v => v.Images)
+                .HasForeignKey(i => i.VehicleId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<VehicleImage>()
+                .Property(i => i.Base64Content)
+                .HasColumnType("nvarchar(max)");
         }
     }
 }
