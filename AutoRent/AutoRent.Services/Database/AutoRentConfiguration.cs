@@ -101,6 +101,22 @@ namespace AutoRent.Services.Database
             modelBuilder.Entity<VehicleImage>()
                 .Property(i => i.Base64Content)
                 .HasColumnType("nvarchar(max)");
+
+            modelBuilder.Entity<Favorite>()
+                .HasOne(f => f.User)
+                .WithMany()
+                .HasForeignKey(f => f.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<Favorite>()
+                .HasOne(f => f.Vehicle)
+                .WithMany()
+                .HasForeignKey(f => f.VehicleId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<Favorite>()
+                .HasIndex(f => new { f.UserId, f.VehicleId })
+                .IsUnique();
         }
     }
 }

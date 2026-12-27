@@ -22,6 +22,7 @@ namespace AutoRent.Services.Database
         public DbSet<PickupLocation> PickupLocations { get; set; }
         public DbSet<Vehicle> Vehicles { get; set; }
         public DbSet<VehicleImage> VehicleImages { get; set; }
+        public DbSet<Favorite> Favorites { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

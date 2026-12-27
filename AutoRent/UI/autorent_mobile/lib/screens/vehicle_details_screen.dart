@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:autorent_mobile/models/vehicle.dart';
 import 'package:autorent_mobile/models/vehicle_image.dart';
+import 'package:autorent_mobile/providers/favorite_provider.dart';
 import 'package:autorent_mobile/providers/vehicle_provider.dart';
 import 'package:autorent_mobile/screens/vehicle_image_thumb.dart';
 import 'package:flutter/material.dart';
@@ -20,6 +21,8 @@ class _VehicleDetailsScreenState extends State<VehicleDetailsScreen> {
   Vehicle? _vehicle;
   final Map<int, String> _imageContents = {};
   bool _loading = true;
+  bool _favoriteBusy = false;
+  bool _isFavorite = false;
   String? _error;
 
   @override
@@ -35,7 +38,9 @@ class _VehicleDetailsScreenState extends State<VehicleDetailsScreen> {
     });
     try {
       final provider = context.read<VehicleProvider>();
+      final favoriteProvider = context.read<FavoriteProvider>();
       final vehicle = await provider.getById(widget.vehicleId);
+      final isFavorite = await favoriteProvider.isFavorite(widget.vehicleId);
       final contents = <int, String>{};
       for (final image in vehicle.images ?? <VehicleImage>[]) {
         if (image.id == null) continue;
@@ -50,6 +55,7 @@ class _VehicleDetailsScreenState extends State<VehicleDetailsScreen> {
         _imageContents
           ..clear()
           ..addAll(contents);
+        _isFavorite = isFavorite;
         _loading = false;
       });
     } catch (e) {
@@ -61,6 +67,30 @@ class _VehicleDetailsScreenState extends State<VehicleDetailsScreen> {
     }
   }
 
+  Future<void> _toggleFavorite() async {
+    if (_favoriteBusy) return;
+    setState(() => _favoriteBusy = true);
+    try {
+      final provider = context.read<FavoriteProvider>();
+      if (_isFavorite) {
+        await provider.removeFavorite(widget.vehicleId);
+      } else {
+        await provider.add(widget.vehicleId);
+      }
+      if (!mounted) return;
+      setState(() {
+        _isFavorite = !_isFavorite;
+        _favoriteBusy = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _favoriteBusy = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(e.toString())),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final vehicle = _vehicle;
@@ -69,6 +99,16 @@ class _VehicleDetailsScreenState extends State<VehicleDetailsScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(vehicle?.name ?? 'Vehicle details'),
+        actions: [
+          if (!_loading && vehicle != null)
+            IconButton(
+              tooltip: _isFavorite ? 'Remove from favorites' : 'Add to favorites',
+              onPressed: _favoriteBusy ? null : _toggleFavorite,
+              icon: Icon(
+                _isFavorite ? Icons.favorite : Icons.favorite_border,
+              ),
+            ),
+        ],
       ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())

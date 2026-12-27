@@ -6,6 +6,7 @@ import 'package:autorent_mobile/providers/auth_provider.dart';
 import 'package:autorent_mobile/providers/pickup_location_provider.dart';
 import 'package:autorent_mobile/providers/vehicle_category_provider.dart';
 import 'package:autorent_mobile/providers/vehicle_provider.dart';
+import 'package:autorent_mobile/screens/favorites_screen.dart';
 import 'package:autorent_mobile/screens/profile_screen.dart';
 import 'package:autorent_mobile/screens/vehicle_details_screen.dart';
 import 'package:autorent_mobile/screens/vehicle_image_thumb.dart';
@@ -271,6 +272,19 @@ class _HomeScreenState extends State<HomeScreen> {
               title: const Text('Home'),
               onTap: () {
                 Navigator.pop(context);
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.favorite),
+              title: const Text('Favorites'),
+              onTap: () {
+                Navigator.pop(context);
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => const FavoritesScreen(),
+                  ),
+                );
               },
             ),
             ListTile(

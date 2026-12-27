@@ -76,6 +76,7 @@ builder.Services.AddScoped<IFuelTypeService, FuelTypeService>();
 builder.Services.AddScoped<ITransmissionTypeService, TransmissionTypeService>();
 builder.Services.AddScoped<IPickupLocationService, PickupLocationService>();
 builder.Services.AddScoped<IVehicleService, VehicleService>();
+builder.Services.AddScoped<IFavoriteService, FavoriteService>();
 
 
 builder.Services.AddScoped<IRefreshTokenService, RefreshTokenService>();
