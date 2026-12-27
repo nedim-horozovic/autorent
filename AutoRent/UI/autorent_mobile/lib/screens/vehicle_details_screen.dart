@@ -5,6 +5,7 @@ import 'package:autorent_mobile/models/vehicle_image.dart';
 import 'package:autorent_mobile/providers/favorite_provider.dart';
 import 'package:autorent_mobile/providers/recommendation_signal_provider.dart';
 import 'package:autorent_mobile/providers/vehicle_provider.dart';
+import 'package:autorent_mobile/screens/reservation_form_screen.dart';
 import 'package:autorent_mobile/screens/vehicle_image_thumb.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -196,11 +197,10 @@ class _VehicleDetailsScreenState extends State<VehicleDetailsScreen> {
                         FilledButton(
                           onPressed: available
                               ? () {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(
-                                      content: Text(
-                                        'Reservation will be available in a later step.',
-                                      ),
+                                  Navigator.of(context).push(
+                                    MaterialPageRoute(
+                                      builder: (context) =>
+                                          ReservationFormScreen(vehicle: vehicle),
                                     ),
                                   );
                                 }

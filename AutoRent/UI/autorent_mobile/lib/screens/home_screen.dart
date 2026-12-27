@@ -9,6 +9,7 @@ import 'package:autorent_mobile/providers/vehicle_category_provider.dart';
 import 'package:autorent_mobile/providers/vehicle_provider.dart';
 import 'package:autorent_mobile/screens/favorites_screen.dart';
 import 'package:autorent_mobile/screens/profile_screen.dart';
+import 'package:autorent_mobile/screens/reservation_history_screen.dart';
 import 'package:autorent_mobile/screens/vehicle_details_screen.dart';
 import 'package:autorent_mobile/screens/vehicle_image_thumb.dart';
 import 'package:autorent_mobile/utils/session_navigator.dart';
@@ -301,6 +302,19 @@ class _HomeScreenState extends State<HomeScreen> {
                   context,
                   MaterialPageRoute(
                     builder: (context) => const FavoritesScreen(),
+                  ),
+                );
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.event_note),
+              title: const Text('My reservations'),
+              onTap: () {
+                Navigator.pop(context);
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => const ReservationHistoryScreen(),
                   ),
                 );
               },

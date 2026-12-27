@@ -100,6 +100,54 @@ namespace AutoRent.Services
             return result;
         }
 
+        public async Task<List<ReservationResponse>> GetMineAsync()
+        {
+            var userId = RequireUserId();
+            var reservations = await _dbContext.Reservations
+                .AsNoTracking()
+                .Include(r => r.User)
+                .Include(r => r.Vehicle)
+                .Include(r => r.PickupLocation)
+                .Where(r => r.UserId == userId)
+                .OrderByDescending(r => r.CreatedAt)
+                .ThenByDescending(r => r.Id)
+                .ToListAsync();
+
+            return reservations.Select(Map).ToList();
+        }
+
+        public async Task<ReservationQuoteResponse> GetQuoteAsync(int vehicleId, DateTime startAt, DateTime endAt)
+        {
+            RequireUserId();
+
+            if (endAt <= startAt)
+            {
+                throw new ClinetException("End date must be after the start date.");
+            }
+
+            var vehicle = await _dbContext.Vehicles
+                .AsNoTracking()
+                .FirstOrDefaultAsync(v => v.Id == vehicleId);
+
+            if (vehicle == null)
+            {
+                throw new KeyNotFoundException($"Vehicle with id {vehicleId} not found.");
+            }
+
+            await EnsureVehicleCanBeReservedAsync(vehicle, startAt, endAt, null);
+
+            var rentalDays = ReservationPrice.CountRentalDays(startAt, endAt);
+            return new ReservationQuoteResponse
+            {
+                VehicleId = vehicle.Id,
+                VehicleName = vehicle.Name,
+                DailyPrice = vehicle.DailyPrice,
+                RentalDays = rentalDays,
+                TotalPrice = ReservationPrice.CalculateTotal(vehicle.DailyPrice, rentalDays),
+                Currency = Currency.Code
+            };
+        }
+
         public async Task<ReservationResponse> CreateAsync(ReservationInsertRequest request)
         {
             var userId = RequireUserId();

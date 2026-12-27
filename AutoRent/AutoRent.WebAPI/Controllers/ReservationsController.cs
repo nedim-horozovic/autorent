@@ -26,6 +26,28 @@ public class ReservationsController : ControllerBase
         return await _reservationService.GetAllAsync(filter);
     }
 
+    [HttpGet("mine")]
+    public async Task<ActionResult<List<ReservationResponse>>> GetMine()
+    {
+        return Ok(await _reservationService.GetMineAsync());
+    }
+
+    [HttpGet("quote")]
+    public async Task<ActionResult<ReservationQuoteResponse>> GetQuote(
+        [FromQuery] int vehicleId,
+        [FromQuery] DateTime startAt,
+        [FromQuery] DateTime endAt)
+    {
+        try
+        {
+            return Ok(await _reservationService.GetQuoteAsync(vehicleId, startAt, endAt));
+        }
+        catch (KeyNotFoundException)
+        {
+            return NotFound();
+        }
+    }
+
     [HttpPost]
     public async Task<ActionResult<ReservationResponse>> Create([FromBody] ReservationInsertRequest request)
     {

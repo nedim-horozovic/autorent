@@ -7,6 +7,8 @@ namespace AutoRent.Services
     public interface IReservationService
     {
         Task<PageResult<ReservationResponse>> GetAllAsync(ReservationSearch? search);
+        Task<List<ReservationResponse>> GetMineAsync();
+        Task<ReservationQuoteResponse> GetQuoteAsync(int vehicleId, DateTime startAt, DateTime endAt);
         Task<ReservationResponse> CreateAsync(ReservationInsertRequest request);
         Task<ReservationResponse> GetByIdAsync(int id);
         Task<ReservationResponse> ConfirmAsync(int id);
