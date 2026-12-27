@@ -48,6 +48,22 @@ namespace AutoRent.Services
                 {
                     query = query.Where(v => v.PickupLocationId == search.PickupLocationId.Value);
                 }
+
+                if (search.MinDailyPrice.HasValue && search.MaxDailyPrice.HasValue
+                    && search.MinDailyPrice.Value > search.MaxDailyPrice.Value)
+                {
+                    throw new ClinetException("Minimum price cannot be greater than maximum price.");
+                }
+
+                if (search.MinDailyPrice.HasValue)
+                {
+                    query = query.Where(v => v.DailyPrice >= search.MinDailyPrice.Value);
+                }
+
+                if (search.MaxDailyPrice.HasValue)
+                {
+                    query = query.Where(v => v.DailyPrice <= search.MaxDailyPrice.Value);
+                }
             }
 
             return query;

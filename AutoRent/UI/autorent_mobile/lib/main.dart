@@ -1,6 +1,9 @@
 import 'package:autorent_mobile/screens/home_screen.dart';
 import 'package:autorent_mobile/providers/auth_provider.dart';
+import 'package:autorent_mobile/providers/pickup_location_provider.dart';
 import 'package:autorent_mobile/providers/user_provider.dart';
+import 'package:autorent_mobile/providers/vehicle_category_provider.dart';
+import 'package:autorent_mobile/providers/vehicle_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -10,6 +13,9 @@ void main() {
       providers: [
         ChangeNotifierProvider(create: (_)=> AuthProvider()),
         ChangeNotifierProvider(create: (_)=> UserProvider()),
+        ChangeNotifierProvider(create: (_)=> VehicleProvider()),
+        ChangeNotifierProvider(create: (_)=> VehicleCategoryProvider()),
+        ChangeNotifierProvider(create: (_)=> PickupLocationProvider()),
       ],
       child: const MyApp()));
 }
