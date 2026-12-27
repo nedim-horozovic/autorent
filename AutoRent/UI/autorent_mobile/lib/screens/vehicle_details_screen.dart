@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:autorent_mobile/models/vehicle.dart';
 import 'package:autorent_mobile/models/vehicle_image.dart';
 import 'package:autorent_mobile/providers/favorite_provider.dart';
+import 'package:autorent_mobile/providers/recommendation_signal_provider.dart';
 import 'package:autorent_mobile/providers/vehicle_provider.dart';
 import 'package:autorent_mobile/screens/vehicle_image_thumb.dart';
 import 'package:flutter/material.dart';
@@ -39,8 +40,15 @@ class _VehicleDetailsScreenState extends State<VehicleDetailsScreen> {
     try {
       final provider = context.read<VehicleProvider>();
       final favoriteProvider = context.read<FavoriteProvider>();
+      final signalProvider = context.read<RecommendationSignalProvider>();
       final vehicle = await provider.getById(widget.vehicleId);
       final isFavorite = await favoriteProvider.isFavorite(widget.vehicleId);
+      if (vehicle.categoryId != null) {
+        try {
+          await signalProvider.recordCategoryView(vehicle.categoryId!);
+        } catch (_) {
+        }
+      }
       final contents = <int, String>{};
       for (final image in vehicle.images ?? <VehicleImage>[]) {
         if (image.id == null) continue;

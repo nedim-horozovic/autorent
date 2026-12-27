@@ -4,6 +4,7 @@ import 'package:autorent_mobile/models/vehicle.dart';
 import 'package:autorent_mobile/models/vehicle_category.dart';
 import 'package:autorent_mobile/providers/auth_provider.dart';
 import 'package:autorent_mobile/providers/pickup_location_provider.dart';
+import 'package:autorent_mobile/providers/recommendation_signal_provider.dart';
 import 'package:autorent_mobile/providers/vehicle_category_provider.dart';
 import 'package:autorent_mobile/providers/vehicle_provider.dart';
 import 'package:autorent_mobile/screens/favorites_screen.dart';
@@ -107,7 +108,10 @@ class _HomeScreenState extends State<HomeScreen> {
         filter['maxDailyPrice'] = maxPrice;
       }
 
-      final result = await context.read<VehicleProvider>().get(filter: filter);
+      final vehicleProvider = context.read<VehicleProvider>();
+      final signalProvider = context.read<RecommendationSignalProvider>();
+      final result = await vehicleProvider.get(filter: filter);
+      await _recordSignals(signalProvider, search);
       if (!mounted) return;
       setState(() {
         _vehicles = result.items ?? [];
@@ -119,6 +123,21 @@ class _HomeScreenState extends State<HomeScreen> {
         _loading = false;
         _error = e.toString();
       });
+    }
+  }
+
+  Future<void> _recordSignals(
+    RecommendationSignalProvider signalProvider,
+    String search,
+  ) async {
+    try {
+      if (search.isNotEmpty) {
+        await signalProvider.recordSearch(search);
+      }
+      if (_categoryId != null) {
+        await signalProvider.recordCategoryView(_categoryId!);
+      }
+    } catch (_) {
     }
   }
 

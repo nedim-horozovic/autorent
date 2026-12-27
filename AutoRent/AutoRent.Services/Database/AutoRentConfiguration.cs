@@ -117,6 +117,21 @@ namespace AutoRent.Services.Database
             modelBuilder.Entity<Favorite>()
                 .HasIndex(f => new { f.UserId, f.VehicleId })
                 .IsUnique();
+
+            modelBuilder.Entity<RecommendationSignal>()
+                .HasOne(s => s.User)
+                .WithMany()
+                .HasForeignKey(s => s.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<RecommendationSignal>()
+                .HasOne(s => s.Category)
+                .WithMany()
+                .HasForeignKey(s => s.CategoryId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<RecommendationSignal>()
+                .HasIndex(s => new { s.UserId, s.CreatedAt });
         }
     }
 }
