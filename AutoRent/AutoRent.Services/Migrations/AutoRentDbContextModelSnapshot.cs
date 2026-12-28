@@ -268,6 +268,62 @@ namespace AutoRent.Services.Migrations
                         });
                 });
 
+            modelBuilder.Entity("AutoRent.Services.Database.Payment", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("nvarchar(3)");
+
+                    b.Property<DateTime?>("PaidAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("PayPalCaptureId")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("PayPalOrderId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<decimal?>("RefundAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTime?>("RefundedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("ReservationId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PayPalOrderId")
+                        .IsUnique();
+
+                    b.HasIndex("ReservationId")
+                        .IsUnique();
+
+                    b.ToTable("Payments");
+                });
+
             modelBuilder.Entity("AutoRent.Services.Database.PickupLocation", b =>
                 {
                     b.Property<int>("Id")
@@ -1325,6 +1381,17 @@ namespace AutoRent.Services.Migrations
                     b.Navigation("Vehicle");
                 });
 
+            modelBuilder.Entity("AutoRent.Services.Database.Payment", b =>
+                {
+                    b.HasOne("AutoRent.Services.Database.Reservation", "Reservation")
+                        .WithOne("Payment")
+                        .HasForeignKey("AutoRent.Services.Database.Payment", "ReservationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Reservation");
+                });
+
             modelBuilder.Entity("AutoRent.Services.Database.PickupLocation", b =>
                 {
                     b.HasOne("AutoRent.Services.Database.City", "City")
@@ -1488,6 +1555,8 @@ namespace AutoRent.Services.Migrations
 
             modelBuilder.Entity("AutoRent.Services.Database.Reservation", b =>
                 {
+                    b.Navigation("Payment");
+
                     b.Navigation("StatusHistory");
                 });
 

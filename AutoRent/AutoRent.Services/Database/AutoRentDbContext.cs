@@ -26,6 +26,7 @@ namespace AutoRent.Services.Database
         public DbSet<RecommendationSignal> RecommendationSignals { get; set; }
         public DbSet<Reservation> Reservations { get; set; }
         public DbSet<ReservationStatusHistory> ReservationStatusHistories { get; set; }
+        public DbSet<Payment> Payments { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

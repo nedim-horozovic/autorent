@@ -35,5 +35,7 @@ namespace AutoRent.Services.Database
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
         public ICollection<ReservationStatusHistory> StatusHistory { get; set; } = new List<ReservationStatusHistory>();
+
+        public Payment? Payment { get; set; }
     }
 }

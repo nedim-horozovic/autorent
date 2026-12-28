@@ -81,6 +81,8 @@ builder.Services.AddScoped<IVehicleService, VehicleService>();
 builder.Services.AddScoped<IFavoriteService, FavoriteService>();
 builder.Services.AddScoped<IRecommendationSignalService, RecommendationSignalService>();
 builder.Services.AddScoped<IReservationService, ReservationService>();
+builder.Services.AddScoped<IPaymentService, PaymentService>();
+builder.Services.AddHttpClient<IPayPalGateway, PayPalGateway>();
 
 
 builder.Services.AddScoped<IRefreshTokenService, RefreshTokenService>();

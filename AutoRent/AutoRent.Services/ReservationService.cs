@@ -15,17 +15,20 @@ namespace AutoRent.Services
         private readonly IAuthenticatedUserAccessor _userAccessor;
         private readonly IValidator<ReservationInsertRequest> _insertValidator;
         private readonly IValidator<ReservationRejectRequest> _rejectValidator;
+        private readonly IPaymentService _paymentService;
 
         public ReservationService(
             AutoRentDbContext dbContext,
             IAuthenticatedUserAccessor userAccessor,
             IValidator<ReservationInsertRequest> insertValidator,
-            IValidator<ReservationRejectRequest> rejectValidator)
+            IValidator<ReservationRejectRequest> rejectValidator,
+            IPaymentService paymentService)
         {
             _dbContext = dbContext;
             _userAccessor = userAccessor;
             _insertValidator = insertValidator;
             _rejectValidator = rejectValidator;
+            _paymentService = paymentService;
         }
 
         public async Task<PageResult<ReservationResponse>> GetAllAsync(ReservationSearch? search)
@@ -37,6 +40,7 @@ namespace AutoRent.Services
                 .Include(r => r.User)
                 .Include(r => r.Vehicle)
                 .Include(r => r.PickupLocation)
+                .Include(r => r.Payment)
                 .AsQueryable();
 
             if (search != null)
@@ -108,6 +112,7 @@ namespace AutoRent.Services
                 .Include(r => r.User)
                 .Include(r => r.Vehicle)
                 .Include(r => r.PickupLocation)
+                .Include(r => r.Payment)
                 .Where(r => r.UserId == userId)
                 .OrderByDescending(r => r.CreatedAt)
                 .ThenByDescending(r => r.Id)
@@ -264,6 +269,7 @@ namespace AutoRent.Services
                 throw new ClinetException("Cancellation reason cannot exceed 500 characters.");
             }
 
+            await _paymentService.RefundIfPaidAsync(reservation.Id);
             await ChangeStatusAsync(reservation, ReservationStatus.Cancelled, reason);
             return await GetByIdAsync(id);
         }
@@ -374,6 +380,7 @@ namespace AutoRent.Services
                 .Include(r => r.User)
                 .Include(r => r.Vehicle)
                 .Include(r => r.PickupLocation)
+                .Include(r => r.Payment)
                 .Include(r => r.StatusHistory)
                     .ThenInclude(h => h.ChangedByUser)
                 .FirstOrDefaultAsync(r => r.Id == id);
@@ -435,6 +442,7 @@ namespace AutoRent.Services
                 TotalPrice = reservation.TotalPrice,
                 Currency = Currency.Code,
                 Status = reservation.Status.ToString(),
+                IsPaid = reservation.Payment?.Status == PaymentStatus.Completed,
                 CreatedAt = reservation.CreatedAt,
                 StatusHistory = (reservation.StatusHistory ?? [])
                     .OrderBy(h => h.ChangedAt)

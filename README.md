@@ -3,7 +3,7 @@ Seminar project for course Software development II
 
 ## Run
 
-1. Copy `.env.example` to `.env` and set the database password and JWT key.
+1. Copy `.env.example` to `.env` and set the database password, JWT key and PayPal sandbox credentials.
 2. Start SQL Server:
 
 ```

@@ -16,6 +16,7 @@ namespace AutoRent.Model.Responses
         public decimal TotalPrice { get; set; }
         public string Currency { get; set; } = string.Empty;
         public string Status { get; set; } = string.Empty;
+        public bool IsPaid { get; set; }
         public DateTime CreatedAt { get; set; }
         public List<ReservationStatusHistoryResponse> StatusHistory { get; set; } = new();
     }
