@@ -20,11 +20,30 @@ namespace AutoRent.Services
     {
         private readonly ICryptoService _cryptoService;
         private readonly IAuthenticatedUserAccessor _userAccessor;
-        public UserService(AutoRentDbContext dbContext, MapsterMapper.IMapper mapper, IValidator<UserInsertRequest> insertValidator, IValidator<UserUpdateRequest> updateValidator, ICryptoService cryptoService, IAuthenticatedUserAccessor userAccessor)
+        private readonly IValidator<ProfileUpdateRequest> _profileValidator;
+        private readonly IValidator<UserPasswordChangeRequest> _passwordChangeValidator;
+        private readonly IValidator<ForgotPasswordRequest> _forgotPasswordValidator;
+        private readonly IValidator<ResetPasswordRequest> _resetPasswordValidator;
+
+        public UserService(
+            AutoRentDbContext dbContext,
+            MapsterMapper.IMapper mapper,
+            IValidator<UserInsertRequest> insertValidator,
+            IValidator<UserUpdateRequest> updateValidator,
+            IValidator<ProfileUpdateRequest> profileValidator,
+            IValidator<UserPasswordChangeRequest> passwordChangeValidator,
+            IValidator<ForgotPasswordRequest> forgotPasswordValidator,
+            IValidator<ResetPasswordRequest> resetPasswordValidator,
+            ICryptoService cryptoService,
+            IAuthenticatedUserAccessor userAccessor)
             : base(dbContext, mapper, insertValidator, updateValidator)
         {
             _cryptoService = cryptoService;
             _userAccessor = userAccessor;
+            _profileValidator = profileValidator;
+            _passwordChangeValidator = passwordChangeValidator;
+            _forgotPasswordValidator = forgotPasswordValidator;
+            _resetPasswordValidator = resetPasswordValidator;
         }
 
 
@@ -132,12 +151,14 @@ namespace AutoRent.Services
                 throw new InvalidOperationException($"Username '{request.Username}' is already in use.");
             }
 
+            await EnsureCityExistsAsync(request.CityId);
+
             MapUpdateRequestToEntity(request, entity);
 
             _dbContext.Users.Update(entity);
             await _dbContext.SaveChangesAsync();
 
-            return _mapper.Map<UserResponse>(entity);
+            return await GetByIdAsync(id);
         }
 
         public override async Task DeleteAsync(int id)
@@ -190,7 +211,207 @@ namespace AutoRent.Services
             return response;
         }
 
+        public override async Task<PageResult<UserResponse>> GetAllAsync(UserSearch? search = null)
+        {
+            IEnumerable<User> query = await _dbContext.Users
+                .AsNoTracking()
+                .Include(u => u.UserRoles)
+                .ThenInclude(ur => ur.Role)
+                .Include(u => u.City)
+                .ToListAsync();
+
+            query = ApplyFilters(query, search);
+
+            int? totalCount = null;
+            if (search?.IncludeTotalCount ?? false)
+            {
+                totalCount = query.Count();
+            }
+
+            if (search?.Page.HasValue == true)
+            {
+                query = query.Skip((search.Page.Value - 1) * (search.PageSize ?? 10));
+            }
+
+            if (search?.PageSize.HasValue == true)
+            {
+                query = query.Take(search.PageSize.Value);
+            }
+
+            return new PageResult<UserResponse>
+            {
+                Items = query.Select(MapUser).ToList(),
+                TotalCount = totalCount
+            };
+        }
+
+        public override async Task<UserResponse> GetByIdAsync(int id)
+        {
+            var user = await LoadUserAsync(id);
+            if (user == null)
+            {
+                throw new KeyNotFoundException($"User with id {id} not found.");
+            }
+
+            return MapUser(user);
+        }
+
+        public async Task<UserResponse> GetProfileAsync()
+        {
+            var user = await LoadUserAsync(RequireUserId());
+            if (user == null)
+            {
+                throw new ClinetException("User was not found.");
+            }
+
+            return MapUser(user);
+        }
+
+        public async Task<UserResponse> UpdateProfileAsync(ProfileUpdateRequest request)
+        {
+            await _profileValidator.ValidateAndThrowAsync(request);
+
+            var userId = RequireUserId();
+            var user = await _dbContext.Users.FirstOrDefaultAsync(u => u.Id == userId);
+            if (user == null)
+            {
+                throw new ClinetException("User was not found.");
+            }
+
+            var email = request.Email.Trim();
+            if (await _dbContext.Users.AnyAsync(u => u.Email == email && u.Id != userId))
+            {
+                throw new ClinetException("That email is already registered.");
+            }
+
+            await EnsureCityExistsAsync(request.CityId);
+
+            user.FirstName = request.FirstName.Trim();
+            user.LastName = request.LastName.Trim();
+            user.Email = email;
+            user.PhoneNumber = string.IsNullOrWhiteSpace(request.PhoneNumber) ? null : request.PhoneNumber.Trim();
+            user.CityId = request.CityId;
+            if (request.ProfileImageBase64 != null)
+            {
+                user.ProfileImageBase64 = string.IsNullOrWhiteSpace(request.ProfileImageBase64)
+                    ? null
+                    : request.ProfileImageBase64;
+            }
+
+            await _dbContext.SaveChangesAsync();
+            return await GetProfileAsync();
+        }
+
         public async Task ChangePasswordAsync(UserPasswordChangeRequest request)
+        {
+            await _passwordChangeValidator.ValidateAndThrowAsync(request);
+
+            var user = await _dbContext.Users.FirstOrDefaultAsync(u => u.Id == RequireUserId());
+            if (user == null)
+            {
+                throw new ClinetException("User was not found.");
+            }
+
+            if (!_cryptoService.Verify(user.PasswordHash, user.PasswordSalt, request.Password))
+            {
+                throw new ClinetException("Current password is incorrect.");
+            }
+
+            await SetPasswordAsync(user, request.NewPassword);
+        }
+
+        public async Task<PasswordResetRequestResponse> RequestPasswordResetAsync(ForgotPasswordRequest request, bool includeResetToken)
+        {
+            await _forgotPasswordValidator.ValidateAndThrowAsync(request);
+
+            var response = new PasswordResetRequestResponse
+            {
+                Message = "If the email is registered, a reset token was created."
+            };
+
+            var user = await _dbContext.Users.FirstOrDefaultAsync(u => u.Email == request.Email.Trim());
+            if (user == null || !user.IsActive)
+            {
+                return response;
+            }
+
+            var unusedTokens = await _dbContext.PasswordResetTokens
+                .Where(t => t.UserId == user.Id && t.UsedAt == null)
+                .ToListAsync();
+            foreach (var unusedToken in unusedTokens)
+            {
+                unusedToken.UsedAt = DateTime.UtcNow;
+            }
+
+            var resetToken = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
+            _dbContext.PasswordResetTokens.Add(new PasswordResetToken
+            {
+                UserId = user.Id,
+                TokenHash = HashResetToken(resetToken),
+                CreatedAt = DateTime.UtcNow,
+                ExpiresAt = DateTime.UtcNow.AddMinutes(30)
+            });
+            await _dbContext.SaveChangesAsync();
+
+            if (includeResetToken)
+            {
+                response.ResetToken = resetToken;
+            }
+
+            return response;
+        }
+
+        public async Task ResetPasswordAsync(ResetPasswordRequest request)
+        {
+            await _resetPasswordValidator.ValidateAndThrowAsync(request);
+
+            var user = await _dbContext.Users.FirstOrDefaultAsync(u => u.Email == request.Email.Trim());
+            var tokenHash = HashResetToken(request.ResetToken.Trim());
+            var token = user == null
+                ? null
+                : await _dbContext.PasswordResetTokens
+                    .Where(t => t.UserId == user.Id && t.TokenHash == tokenHash && t.UsedAt == null)
+                    .OrderByDescending(t => t.CreatedAt)
+                    .FirstOrDefaultAsync();
+
+            if (user == null || token == null || token.ExpiresAt < DateTime.UtcNow)
+            {
+                throw new ClinetException("The reset token is invalid or has expired.");
+            }
+
+            token.UsedAt = DateTime.UtcNow;
+            await SetPasswordAsync(user, request.NewPassword);
+        }
+
+        private async Task SetPasswordAsync(User user, string newPassword)
+        {
+            user.PasswordSalt = _cryptoService.GenerateSlat();
+            user.PasswordHash = _cryptoService.GenerateHash(newPassword, user.PasswordSalt);
+            user.TokenVersion++;
+
+            var refreshTokens = await _dbContext.RefreshTokens
+                .Where(t => t.UserId == user.Id)
+                .ToListAsync();
+            _dbContext.RefreshTokens.RemoveRange(refreshTokens);
+
+            await _dbContext.SaveChangesAsync();
+        }
+
+        private async Task EnsureCityExistsAsync(int? cityId)
+        {
+            if (!cityId.HasValue)
+            {
+                return;
+            }
+
+            var cityExists = await _dbContext.Cities.AnyAsync(c => c.Id == cityId.Value && c.IsActive);
+            if (!cityExists)
+            {
+                throw new ClinetException("Select a city from the list.");
+            }
+        }
+
+        private int RequireUserId()
         {
             var userId = _userAccessor.GetUserId();
             if (!userId.HasValue)
@@ -198,23 +419,44 @@ namespace AutoRent.Services
                 throw new ClinetException("User is not authenticated.");
             }
 
-            var user = _dbContext.Users.FirstOrDefault(u => u.Id == userId.Value);
+            return userId.Value;
+        }
 
-            if (user == null)
-                throw new Exception("User not found");
+        private async Task<User?> LoadUserAsync(int id)
+        {
+            return await _dbContext.Users
+                .AsNoTracking()
+                .Include(u => u.UserRoles)
+                .ThenInclude(ur => ur.Role)
+                .Include(u => u.City)
+                .FirstOrDefaultAsync(u => u.Id == id);
+        }
 
-            if (!_cryptoService.Verify(user.PasswordHash, user.PasswordSalt, request.Password))
-                throw new Exception("Wrong credential");
+        private static UserResponse MapUser(User user)
+        {
+            return new UserResponse
+            {
+                Id = user.Id,
+                FirstName = user.FirstName,
+                LastName = user.LastName,
+                Email = user.Email,
+                Username = user.Username,
+                Role = user.UserRoles.FirstOrDefault()?.Role.Name ?? string.Empty,
+                TokenVersion = user.TokenVersion,
+                IsActive = user.IsActive,
+                CreatedAt = user.CreatedAt,
+                LastLoginAt = user.LastLoginAt,
+                PhoneNumber = user.PhoneNumber,
+                CityId = user.CityId,
+                CityName = user.City?.Name,
+                ProfileImageBase64 = user.ProfileImageBase64
+            };
+        }
 
-            if (!request.NewPassword.Equals(request.ConfirmNewPassword))
-                throw new Exception("Password confimation doen't match new password");
-
-            user.PasswordSalt = _cryptoService.GenerateSlat();
-            user.PasswordHash = _cryptoService.GenerateHash(request.NewPassword, user.PasswordSalt);
-
-
-            _dbContext.Users.Update(user);
-            await _dbContext.SaveChangesAsync();
+        private static string HashResetToken(string token)
+        {
+            var bytes = SHA256.HashData(Encoding.UTF8.GetBytes(token));
+            return Convert.ToBase64String(bytes);
         }
     }
 }

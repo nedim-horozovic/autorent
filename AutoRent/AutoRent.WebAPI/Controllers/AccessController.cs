@@ -14,15 +14,18 @@ namespace AutoRent.WebAPI.Controllers
         private readonly IAccessManager _accessManager;
         private readonly IUserService _userService;
         private readonly IAuthenticatedUserAccessor _userAccessor;
+        private readonly IHostEnvironment _environment;
 
         public AccessController(
             IAccessManager accessManager,
             IUserService userService,
-            IAuthenticatedUserAccessor userAccessor)
+            IAuthenticatedUserAccessor userAccessor,
+            IHostEnvironment environment)
         {
             _accessManager = accessManager;
             _userService = userService;
             _userAccessor = userAccessor;
+            _environment = environment;
         }
 
         [AllowAnonymous]
@@ -47,6 +50,22 @@ namespace AutoRent.WebAPI.Controllers
         {
             await _userService.InsertAsync(request);
             return Ok("You have registered successfully");
+        }
+
+        [AllowAnonymous]
+        [HttpPost("ForgotPassword")]
+        public async Task<IActionResult> ForgotPassword([FromBody] ForgotPasswordRequest request)
+        {
+            var result = await _userService.RequestPasswordResetAsync(request, _environment.IsDevelopment());
+            return Ok(result);
+        }
+
+        [AllowAnonymous]
+        [HttpPost("ResetPassword")]
+        public async Task<IActionResult> ResetPassword([FromBody] ResetPasswordRequest request)
+        {
+            await _userService.ResetPasswordAsync(request);
+            return Ok();
         }
 
         [Authorize]

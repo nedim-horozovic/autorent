@@ -30,6 +30,20 @@ public class UsersController : BaseCRUDController<UserResponse, UserSearch, User
     }
 
     [Authorize]
+    [HttpGet("me")]
+    public async Task<ActionResult<UserResponse>> GetProfile()
+    {
+        return Ok(await _service.GetProfileAsync());
+    }
+
+    [Authorize]
+    [HttpPut("me")]
+    public async Task<ActionResult<UserResponse>> UpdateProfile([FromBody] ProfileUpdateRequest request)
+    {
+        return Ok(await _service.UpdateProfileAsync(request));
+    }
+
+    [Authorize]
     [HttpPut("ChangePassword")]
     public async Task<IActionResult> ChangePassword([FromBody] UserPasswordChangeRequest request)
     {

@@ -9,6 +9,10 @@ namespace AutoRent.Services
     {
         Task<UserSensitveResponse?> GetByUsernameAsync(string username);
         Task<UserResponse?> GetWithRoleByIdAsync(int id);
+        Task<UserResponse> GetProfileAsync();
+        Task<UserResponse> UpdateProfileAsync(ProfileUpdateRequest request);
         Task ChangePasswordAsync(UserPasswordChangeRequest request);
+        Task<PasswordResetRequestResponse> RequestPasswordResetAsync(ForgotPasswordRequest request, bool includeResetToken);
+        Task ResetPasswordAsync(ResetPasswordRequest request);
     }
 }

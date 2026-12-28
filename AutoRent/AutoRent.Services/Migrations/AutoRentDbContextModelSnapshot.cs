@@ -268,6 +268,40 @@ namespace AutoRent.Services.Migrations
                         });
                 });
 
+            modelBuilder.Entity("AutoRent.Services.Database.PasswordResetToken", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("ExpiresAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("TokenHash")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<DateTime?>("UsedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TokenHash");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("PasswordResetTokens");
+                });
+
             modelBuilder.Entity("AutoRent.Services.Database.Payment", b =>
                 {
                     b.Property<int>("Id")
@@ -647,6 +681,9 @@ namespace AutoRent.Services.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<int?>("CityId")
+                        .HasColumnType("int");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
@@ -695,6 +732,8 @@ namespace AutoRent.Services.Migrations
                         .HasColumnType("nvarchar(100)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("CityId");
 
                     b.ToTable("Users");
 
@@ -1381,6 +1420,17 @@ namespace AutoRent.Services.Migrations
                     b.Navigation("Vehicle");
                 });
 
+            modelBuilder.Entity("AutoRent.Services.Database.PasswordResetToken", b =>
+                {
+                    b.HasOne("AutoRent.Services.Database.User", "User")
+                        .WithMany("PasswordResetTokens")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("AutoRent.Services.Database.Payment", b =>
                 {
                     b.HasOne("AutoRent.Services.Database.Reservation", "Reservation")
@@ -1478,6 +1528,16 @@ namespace AutoRent.Services.Migrations
                     b.Navigation("Reservation");
                 });
 
+            modelBuilder.Entity("AutoRent.Services.Database.User", b =>
+                {
+                    b.HasOne("AutoRent.Services.Database.City", "City")
+                        .WithMany()
+                        .HasForeignKey("CityId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("City");
+                });
+
             modelBuilder.Entity("AutoRent.Services.Database.UserRole", b =>
                 {
                     b.HasOne("AutoRent.Services.Database.Role", "Role")
@@ -1567,6 +1627,8 @@ namespace AutoRent.Services.Migrations
 
             modelBuilder.Entity("AutoRent.Services.Database.User", b =>
                 {
+                    b.Navigation("PasswordResetTokens");
+
                     b.Navigation("RefreshTokens");
 
                     b.Navigation("UserRoles");

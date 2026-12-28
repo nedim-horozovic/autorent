@@ -42,11 +42,17 @@ namespace AutoRent.Services.Database
 
         public string? ProfileImageBase64 { get; set; }
 
+        public int? CityId { get; set; }
+
+        public City? City { get; set; }
+
         public int TokenVersion { get; set; }
 
         // Navigation property for the many-to-many relationship with Role
         public ICollection<UserRole> UserRoles { get; set; } = new List<UserRole>();
 
         public ICollection<RefreshToken> RefreshTokens { get; set; } = new List<RefreshToken>();
+
+        public ICollection<PasswordResetToken> PasswordResetTokens { get; set; } = new List<PasswordResetToken>();
     }
 } 

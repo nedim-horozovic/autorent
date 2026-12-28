@@ -27,6 +27,7 @@ namespace AutoRent.Services.Database
         public DbSet<Reservation> Reservations { get; set; }
         public DbSet<ReservationStatusHistory> ReservationStatusHistories { get; set; }
         public DbSet<Payment> Payments { get; set; }
+        public DbSet<PasswordResetToken> PasswordResetTokens { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
