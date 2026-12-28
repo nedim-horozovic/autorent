@@ -81,7 +81,11 @@ class _ReservationHistoryScreenState extends State<ReservationHistoryScreen> {
                                 '${reservation.totalPrice?.toStringAsFixed(2) ?? '0.00'} ${reservation.currency ?? 'EUR'}',
                               ),
                               isThreeLine: true,
-                              trailing: Text(reservation.status ?? ''),
+                              trailing: Text(
+                                reservation.isPaid == true
+                                    ? 'Paid'
+                                    : (reservation.status ?? ''),
+                              ),
                               onTap: () => _openDetails(reservation),
                             ),
                           );

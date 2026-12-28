@@ -1,5 +1,6 @@
 import 'package:autorent_mobile/models/reservation.dart';
 import 'package:autorent_mobile/providers/reservation_provider.dart';
+import 'package:autorent_mobile/screens/payment_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -45,6 +46,17 @@ class _ReservationDetailsScreenState extends State<ReservationDetailsScreen> {
         _error = e.toString();
       });
     }
+  }
+
+  Future<void> _openPayment() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (context) => PaymentScreen(
+          reservationId: widget.reservationId,
+        ),
+      ),
+    );
+    await _load();
   }
 
   Future<void> _cancel() async {
@@ -111,6 +123,10 @@ class _ReservationDetailsScreenState extends State<ReservationDetailsScreen> {
                         ),
                         const SizedBox(height: 12),
                         _row('Status', reservation.status),
+                        _row(
+                          'Payment',
+                          reservation.isPaid == true ? 'Paid' : 'Unpaid',
+                        ),
                         _row('Pickup', _formatDateTime(reservation.startAt)),
                         _row('Return', _formatDateTime(reservation.endAt)),
                         _row('Location', reservation.pickupLocationName),
@@ -127,6 +143,14 @@ class _ReservationDetailsScreenState extends State<ReservationDetailsScreen> {
                           const SizedBox(height: 8),
                           const Text(
                             'Payment is available after the reservation is confirmed.',
+                          ),
+                        ],
+                        if (reservation.status == 'Confirmed' &&
+                            reservation.isPaid != true) ...[
+                          const SizedBox(height: 12),
+                          FilledButton(
+                            onPressed: _openPayment,
+                            child: const Text('Pay with PayPal'),
                           ),
                         ],
                         if (canCancel) ...[

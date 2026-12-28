@@ -1,5 +1,6 @@
 import 'package:autorent_mobile/providers/auth_provider.dart';
 import 'package:autorent_mobile/providers/favorite_provider.dart';
+import 'package:autorent_mobile/providers/payment_provider.dart';
 import 'package:autorent_mobile/providers/pickup_location_provider.dart';
 import 'package:autorent_mobile/providers/recommendation_signal_provider.dart';
 import 'package:autorent_mobile/providers/reservation_provider.dart';
@@ -23,6 +24,7 @@ void main() {
         ChangeNotifierProvider(create: (_)=> FavoriteProvider()),
         ChangeNotifierProvider(create: (_)=> RecommendationSignalProvider()),
         ChangeNotifierProvider(create: (_)=> ReservationProvider()),
+        ChangeNotifierProvider(create: (_)=> PaymentProvider()),
       ],
       child: const MyApp()));
 }

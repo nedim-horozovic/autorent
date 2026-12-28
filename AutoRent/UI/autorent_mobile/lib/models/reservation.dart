@@ -15,6 +15,7 @@ class Reservation {
   double? totalPrice;
   String? currency;
   String? status;
+  bool? isPaid;
   String? createdAt;
   List<ReservationStatusHistory>? statusHistory;
 
@@ -33,6 +34,7 @@ class Reservation {
     this.totalPrice,
     this.currency,
     this.status,
+    this.isPaid,
     this.createdAt,
     this.statusHistory,
   });
@@ -53,6 +55,7 @@ class Reservation {
       totalPrice: (json['totalPrice'] as num?)?.toDouble(),
       currency: json['currency'] as String?,
       status: json['status'] as String?,
+      isPaid: json['isPaid'] as bool? ?? false,
       createdAt: json['createdAt'] as String?,
       statusHistory: (json['statusHistory'] as List<dynamic>?)
           ?.map(
