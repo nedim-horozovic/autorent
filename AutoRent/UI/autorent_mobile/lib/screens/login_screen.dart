@@ -1,4 +1,5 @@
 import 'package:autorent_mobile/providers/auth_provider.dart';
+import 'package:autorent_mobile/screens/forgot_password_screen.dart';
 import 'package:autorent_mobile/screens/home_screen.dart';
 import 'package:autorent_mobile/screens/register_screen.dart';
 import 'package:autorent_mobile/utils/utils_widgets.dart';
@@ -142,6 +143,17 @@ class LoginPage extends StatelessWidget {
                 );
               },
               child: const Text('Create account'),
+            ),
+            TextButton(
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => const ForgotPasswordScreen(),
+                  ),
+                );
+              },
+              child: const Text('Forgot password'),
             ),
           ],
         ),

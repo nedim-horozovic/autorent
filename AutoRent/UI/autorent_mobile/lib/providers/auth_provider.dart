@@ -80,6 +80,51 @@ class AuthProvider extends ChangeNotifier {
     throw Exception(parsed ?? "Registration failed. Please try again.");
   }
 
+  Future<String?> forgotPassword(String email) async {
+    final response = await http.post(
+      Uri.parse("$_baseUrl/ForgotPassword"),
+      headers: createHeaders(),
+      body: jsonEncode({"email": email}),
+    );
+
+    if (response.statusCode >= 299) {
+      final parsed = ApiErrorParser.messageFromBody(response.body);
+      throw Exception(parsed ?? "Password reset request failed. Please try again.");
+    }
+
+    final data = jsonDecode(response.body);
+    final token = data['resetToken'];
+    if (token is String && token.isNotEmpty) {
+      return token;
+    }
+    return null;
+  }
+
+  Future<void> resetPassword({
+    required String email,
+    required String resetToken,
+    required String newPassword,
+    required String confirmNewPassword,
+  }) async {
+    final response = await http.post(
+      Uri.parse("$_baseUrl/ResetPassword"),
+      headers: createHeaders(),
+      body: jsonEncode({
+        "email": email,
+        "resetToken": resetToken,
+        "newPassword": newPassword,
+        "confirmNewPassword": confirmNewPassword,
+      }),
+    );
+
+    if (response.statusCode < 299) {
+      return;
+    }
+
+    final parsed = ApiErrorParser.messageFromBody(response.body);
+    throw Exception(parsed ?? "Password reset failed. Please try again.");
+  }
+
   bool isValidResponse(http.Response response) {
     if (response.statusCode < 299) {
       return true;

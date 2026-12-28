@@ -1,4 +1,5 @@
 import 'package:autorent_mobile/providers/auth_provider.dart';
+import 'package:autorent_mobile/providers/city_provider.dart';
 import 'package:autorent_mobile/providers/favorite_provider.dart';
 import 'package:autorent_mobile/providers/payment_provider.dart';
 import 'package:autorent_mobile/providers/pickup_location_provider.dart';
@@ -18,6 +19,7 @@ void main() {
       providers: [
         ChangeNotifierProvider(create: (_)=> AuthProvider()),
         ChangeNotifierProvider(create: (_)=> UserProvider()),
+        ChangeNotifierProvider(create: (_)=> CityProvider()),
         ChangeNotifierProvider(create: (_)=> VehicleProvider()),
         ChangeNotifierProvider(create: (_)=> VehicleCategoryProvider()),
         ChangeNotifierProvider(create: (_)=> PickupLocationProvider()),

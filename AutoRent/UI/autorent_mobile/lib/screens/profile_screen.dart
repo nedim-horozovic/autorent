@@ -34,9 +34,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   Future<void> initData() async {
     try {
-      var result = await _userProvider.getById(
-        int.tryParse(AuthProvider.accessTokenDecoded?['Id'] ?? '0') ?? 0,
-      );
+      var result = await _userProvider.getProfile();
 
       setState(() {
         user = result;
@@ -66,13 +64,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Row _buildProfileInfo() {
+    final hasImage = user.profileImageBase64 != null &&
+        user.profileImageBase64!.isNotEmpty;
+
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         Column(
           children: [
             CircleAvatar(
-              backgroundImage: user.profileImageBase64 != null
+              backgroundImage: hasImage
                   ? ImageFromBase64StringWithoutDimnesions(
                       user.profileImageBase64!,
                     )
@@ -80,7 +81,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
               radius: 70,
             ),
             const SizedBox(height: 20),
-            // add user name
             Text(
               "${user.firstName} ${user.lastName}",
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
@@ -89,6 +89,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
               user.username ?? "No username",
               style: TextStyle(fontSize: 16, color: Colors.grey[600]),
             ),
+            const SizedBox(height: 8),
+            Text(user.email ?? ''),
+            if (user.phoneNumber != null && user.phoneNumber!.isNotEmpty)
+              Text(user.phoneNumber!),
+            if (user.cityName != null && user.cityName!.isNotEmpty)
+              Text(user.cityName!),
           ],
         ),
       ],

@@ -14,6 +14,8 @@ class User {
   final DateTime? createdAt;
   final DateTime? lastLoginAt;
   final String? phoneNumber;
+  final int? cityId;
+  final String? cityName;
   final DateTime? updatedAt;
   final String? profileImageBase64;
 
@@ -28,6 +30,8 @@ class User {
     this.createdAt,
     this.lastLoginAt,
     this.phoneNumber,
+    this.cityId,
+    this.cityName,
     this.updatedAt,
     this.profileImageBase64
   });

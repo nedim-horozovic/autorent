@@ -1,10 +1,11 @@
 import 'package:autorent_mobile/layouts/master_screen.dart';
+import 'package:autorent_mobile/providers/auth_provider.dart';
+import 'package:autorent_mobile/utils/session_navigator.dart';
 import 'package:autorent_mobile/utils/utils_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:provider/provider.dart';
 
-import '../providers/auth_provider.dart';
 import '../providers/user_provider.dart';
 
 class ChangePasswordScreen extends StatefulWidget {
@@ -42,6 +43,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                   children: [
                     FormBuilderTextField(
                       name: "password",
+                      obscureText: true,
                       decoration: InputDecoration(labelText: "Password"),
                       validator: (value) {
                         if (value == null || value.isEmpty) {
@@ -53,10 +55,13 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                     ),
                     FormBuilderTextField(
                       name: "newPassword",
+                      obscureText: true,
                       decoration: InputDecoration(labelText: "New Password"),
                       validator: (value) {
                         if (value == null || value.isEmpty) {
                           return mField;
+                        } else if (value.length < 6) {
+                          return "Password must be at least 6 characters.";
                         } else {
                           return null;
                         }
@@ -64,6 +69,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                     ),
                     FormBuilderTextField(
                       name: "confirmPassword",
+                      obscureText: true,
                       decoration: InputDecoration(
                         labelText: "Confirm password",
                       ),
@@ -85,7 +91,6 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
 
                         try {
                           if (_formKey.currentState!.validate()) {
-                            
                             await _userProvider.changePassword({
                               'id': AuthProvider.accessTokenDecoded?['Id'],
                               'password':
@@ -97,12 +102,25 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                                   ?.value['confirmPassword'],
                             });
 
-                             ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text("Password successfully changed"),
+                            if (!context.mounted) return;
+                            await showDialog<void>(
+                              context: context,
+                              builder: (context) => AlertDialog(
+                                title: const Text("Password changed"),
+                                content: const Text(
+                                  "Sign in again with the new password.",
+                                ),
+                                actions: [
+                                  ElevatedButton(
+                                    onPressed: () => Navigator.pop(context),
+                                    child: const Text("OK"),
+                                  ),
+                                ],
                               ),
                             );
-                            Navigator.pop(context);
+                            if (!context.mounted) return;
+                            await context.read<AuthProvider>().logout();
+                            SessionNavigator.returnToLogin();
                           }
                         } on Exception catch (e) {
                           alertBox(context, "Error", e.toString());

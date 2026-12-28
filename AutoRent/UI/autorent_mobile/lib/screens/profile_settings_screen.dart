@@ -1,6 +1,8 @@
 import 'dart:convert';
 
 import 'package:autorent_mobile/layouts/master_screen.dart';
+import 'package:autorent_mobile/models/city.dart';
+import 'package:autorent_mobile/providers/city_provider.dart';
 import 'package:autorent_mobile/utils/utils_widgets.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -26,10 +28,11 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
   late UserProvider _userProvider;
 
   String? base64ProfileImage;
+  List<City> _cities = [];
+  bool _loadingCities = true;
 
   @override
   void initState() {
-    // TODO: implement initState
     super.initState();
 
     base64ProfileImage = widget.user.profileImageBase64;
@@ -38,11 +41,33 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
       'firstName': widget.user.firstName,
       'lastName': widget.user.lastName,
       'email': widget.user.email,
-      'username': widget.user.username,
       'phoneNumber': widget.user.phoneNumber,
+      'cityId': widget.user.cityId,
     };
 
     _userProvider = context.read<UserProvider>();
+    _loadCities();
+  }
+
+  Future<void> _loadCities() async {
+    try {
+      final result = await context.read<CityProvider>().get(
+            filter: {'page': 1, 'pageSize': 100, 'isActive': true},
+          );
+      if (!mounted) return;
+      final cities = result.items ?? [];
+      final cityIds = cities.where((city) => city.id != null).map((city) => city.id).toSet();
+      setState(() {
+        _cities = cities;
+        _initalValue['cityId'] =
+            cityIds.contains(widget.user.cityId) ? widget.user.cityId : null;
+        _loadingCities = false;
+      });
+    } on Exception catch (e) {
+      if (!mounted) return;
+      setState(() => _loadingCities = false);
+      alertBox(context, "Error", e.toString());
+    }
   }
 
   Future _pickFile() async {
@@ -78,7 +103,13 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
               padding: const EdgeInsets.all(16.0),
               child: Column(
                 children: [
-                  _buildForm(),
+                  if (_loadingCities)
+                    const Padding(
+                      padding: EdgeInsets.only(bottom: 16),
+                      child: CircularProgressIndicator(),
+                    )
+                  else
+                    _buildForm(),
                   SizedBox(height: 15),
                   _buildSaveButton(context),
                 ],
@@ -92,34 +123,31 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
 
   ElevatedButton _buildSaveButton(BuildContext context) {
     return ElevatedButton(
-      onPressed: () async {
-        _formKey.currentState?.save();
+      onPressed: _loadingCities
+          ? null
+          : () async {
+              _formKey.currentState?.save();
 
-        try {
-          if (_formKey.currentState!.validate()) {
-            Map<String, dynamic> request = Map.of(_formKey.currentState!.value);
+              try {
+                if (_formKey.currentState!.validate()) {
+                  Map<String, dynamic> request =
+                      Map.of(_formKey.currentState!.value);
 
-            if (base64ProfileImage != null) {
-              request['profileImageBase64'] = base64ProfileImage;
-            }
+                  request['profileImageBase64'] = base64ProfileImage ?? '';
 
-            await _userProvider.update(widget.user.id!, request);
+                  await _userProvider.updateProfile(request);
 
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text("Profile successfully edited")),
-            );
+                  if (!context.mounted) return;
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text("Profile successfully edited")),
+                  );
 
-            Navigator.pop(context, 'reload');
-          }
-        } on Exception catch (e) {
-          alertBox(context, "Error", e.toString());
-        }
-        if (_formKey.currentState!.validate()) {
-          Map<String, dynamic> request = Map.of(_formKey.currentState!.value);
-
-          await _userProvider.update(widget.user.id!, request);
-        }
-      },
+                  Navigator.pop(context, 'reload');
+                }
+              } on Exception catch (e) {
+                alertBox(context, "Error", e.toString());
+              }
+            },
       child: Text("Save", style: TextStyle(fontSize: 16)),
     );
   }
@@ -133,7 +161,8 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
           InkWell(
             onTap: _pickFile,
             child: CircleAvatar(
-              backgroundImage: base64ProfileImage != null
+              backgroundImage: base64ProfileImage != null &&
+                      base64ProfileImage!.isNotEmpty
                   ? ImageFromBase64StringWithoutDimnesions(base64ProfileImage!)
                   : AssetImage("assets/images/no_profile.png"),
               radius: 70,
@@ -164,18 +193,6 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
           ),
           SizedBox(height: 10),
           FormBuilderTextField(
-            name: "username",
-            decoration: InputDecoration(labelText: "Userame"),
-            validator: (value) {
-              if (value == null || value.isEmpty) {
-                return mField;
-              } else {
-                return null;
-              }
-            },
-          ),
-          SizedBox(height: 10),
-          FormBuilderTextField(
             name: "email",
             decoration: InputDecoration(labelText: "Email"),
             validator: (value) {
@@ -194,6 +211,27 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
           FormBuilderTextField(
             name: "phoneNumber",
             decoration: InputDecoration(labelText: "Phone"),
+          ),
+          SizedBox(height: 10),
+          FormBuilderDropdown<int?>(
+            name: "cityId",
+            decoration: InputDecoration(labelText: "City"),
+            items: [
+              const DropdownMenuItem<int?>(
+                value: null,
+                child: Text("No city"),
+              ),
+              ..._cities.where((city) => city.id != null).map(
+                    (city) => DropdownMenuItem<int?>(
+                      value: city.id,
+                      child: Text(
+                        city.countryName == null || city.countryName!.isEmpty
+                            ? (city.name ?? '')
+                            : '${city.name} (${city.countryName})',
+                      ),
+                    ),
+                  ),
+            ],
           ),
         ],
       ),
