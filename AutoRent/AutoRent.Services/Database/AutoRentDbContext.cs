@@ -30,6 +30,7 @@ namespace AutoRent.Services.Database
         public DbSet<PasswordResetToken> PasswordResetTokens { get; set; }
         public DbSet<DamageReport> DamageReports { get; set; }
         public DbSet<DamageReportPhoto> DamageReportPhotos { get; set; }
+        public DbSet<ServiceRecord> ServiceRecords { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

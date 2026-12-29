@@ -244,6 +244,18 @@ namespace AutoRent.Services.Database
             modelBuilder.Entity<DamageReportPhoto>()
                 .Property(p => p.Base64Content)
                 .HasColumnType("nvarchar(max)");
+
+            modelBuilder.Entity<ServiceRecord>()
+                .HasOne(r => r.Vehicle)
+                .WithMany()
+                .HasForeignKey(r => r.VehicleId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<ServiceRecord>()
+                .HasIndex(r => new { r.VehicleId, r.Status });
+
+            modelBuilder.Entity<ServiceRecord>()
+                .HasIndex(r => r.ServiceDate);
         }
     }
 }

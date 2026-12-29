@@ -5,6 +5,7 @@ import '../main.dart';
 import '../providers/auth_provider.dart';
 import '../screens/codebooks/codebook_pages.dart';
 import '../screens/damage_reports/damage_report_list_screen.dart';
+import '../screens/service_records/service_record_list_screen.dart';
 import '../screens/reservations/reservation_list_screen.dart';
 import '../screens/user_list.dart';
 import '../screens/vehicles/vehicle_list_screen.dart';
@@ -76,6 +77,13 @@ class _MasterScreenState extends State<MasterScreen> {
               title: Text('Damage reports'),
               onTap: () {
                 Navigator.push(context, MaterialPageRoute(builder: (context) => DamageReportListScreen()));
+              },
+            ),
+            ListTile(
+              leading: Icon(Icons.build_outlined),
+              title: Text('Service log'),
+              onTap: () {
+                Navigator.push(context, MaterialPageRoute(builder: (context) => ServiceRecordListScreen()));
               },
             ),
             ListTile(

@@ -323,6 +323,13 @@ namespace AutoRent.Services
                 throw new ClinetException("Vehicle is in service and cannot be reserved.");
             }
 
+            var openService = await _dbContext.ServiceRecords
+                .AnyAsync(r => r.VehicleId == vehicle.Id && r.Status == ServiceRecordStatus.InService);
+            if (openService)
+            {
+                throw new ClinetException("Vehicle is in service and cannot be reserved.");
+            }
+
             var overlapping = await _dbContext.Reservations
                 .Where(r => r.VehicleId == vehicle.Id
                     && r.StartAt < endAt

@@ -163,6 +163,16 @@ namespace AutoRent.Services
             await EnsureUniqueRegistrationAsync(request.RegistrationNumber, id);
             Normalize(request);
 
+            if (ParseStatus(request.Status) != VehicleStatus.InService)
+            {
+                var openService = await _dbContext.ServiceRecords
+                    .AnyAsync(r => r.VehicleId == id && r.Status == ServiceRecordStatus.InService);
+                if (openService)
+                {
+                    throw new ClinetException("Vehicle status cannot change while a service record is open.");
+                }
+            }
+
             await base.UpdateAsync(id, request);
             return await GetByIdAsync(id);
         }
