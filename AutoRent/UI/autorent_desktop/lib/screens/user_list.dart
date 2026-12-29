@@ -18,27 +18,77 @@ class _UserListState extends State<UserList> {
   late UserProvider _userProvider;
   SearchResult<User>? result;
   bool isLoading = true;
+  int _page = 1;
+  final int _pageSize = 10;
 
   final TextEditingController _nameController = TextEditingController();
-  final TextEditingController _usernameController = TextEditingController();
+  final TextEditingController _emailController = TextEditingController();
 
   @override
   void initState() {
     super.initState();
     _userProvider = context.read<UserProvider>();
-    initTable();
+    _load();
   }
 
-  Future<void> initTable() async {
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _emailController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _load({int? page}) async {
+    setState(() {
+      isLoading = true;
+      if (page != null) {
+        _page = page;
+      }
+    });
+
     try {
-      var data = await _userProvider.get(filter: {});
+      final filter = <String, dynamic>{
+        'page': _page,
+        'pageSize': _pageSize,
+        'includeTotalCount': true,
+      };
+      final name = _nameController.text.trim();
+      final email = _emailController.text.trim();
+      if (name.isNotEmpty) {
+        filter['name'] = name;
+      }
+      if (email.isNotEmpty) {
+        filter['email'] = email;
+      }
+
+      final data = await _userProvider.get(filter: filter);
+      if (!mounted) return;
       setState(() {
         result = data;
         isLoading = false;
       });
     } on Exception catch (e) {
+      if (!mounted) return;
+      setState(() => isLoading = false);
       alertBox(context, 'Error', e.toString());
     }
+  }
+
+  int get _totalPages {
+    final total = result?.totalCount ?? 0;
+    if (total == 0) return 1;
+    return ((total - 1) ~/ _pageSize) + 1;
+  }
+
+  Future<void> _openDetails(User user) async {
+    if (user.id == null) return;
+    await Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (context) => UserDetailsScreen(userId: user.id!),
+      ),
+    );
+    if (!mounted) return;
+    await _load();
   }
 
   @override
@@ -61,6 +111,7 @@ class _UserListState extends State<UserList> {
               )
             else
               _buildTable(theme),
+            if (!isLoading) _buildPager(theme),
           ],
         ),
       ),
@@ -69,44 +120,33 @@ class _UserListState extends State<UserList> {
 
   Widget _buildPageHeader(ThemeData theme) {
     return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: theme.colorScheme.primaryContainer,
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Icon(Icons.people_alt_outlined,
-                  color: theme.colorScheme.onPrimaryContainer, size: 28),
-            ),
-            const SizedBox(width: 14),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('User Management',
-                    style: theme.textTheme.headlineSmall
-                        ?.copyWith(fontWeight: FontWeight.bold)),
-                Text('Manage system users and their access',
-                    style: theme.textTheme.bodyMedium
-                        ?.copyWith(color: theme.colorScheme.outline)),
-              ],
-            ),
-          ],
+        OutlinedButton.icon(
+          onPressed: () => Navigator.of(context).pop(),
+          icon: const Icon(Icons.arrow_back),
+          label: const Text('Back'),
         ),
-        FilledButton.icon(
-          onPressed: () async {
-            final refresh = await Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (context) => const UserDetailsScreen(user: null),
-              ),
-            );
-            if (refresh == "reload") initTable();
-          },
-          icon: const Icon(Icons.person_add_outlined),
-          label: const Text("Add User"),
+        const SizedBox(width: 16),
+        Container(
+          padding: const EdgeInsets.all(10),
+          decoration: BoxDecoration(
+            color: theme.colorScheme.primaryContainer,
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Icon(Icons.people_alt_outlined,
+              color: theme.colorScheme.onPrimaryContainer, size: 28),
+        ),
+        const SizedBox(width: 14),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Users',
+                style: theme.textTheme.headlineSmall
+                    ?.copyWith(fontWeight: FontWeight.bold)),
+            Text('Search users by name or email',
+                style: theme.textTheme.bodyMedium
+                    ?.copyWith(color: theme.colorScheme.outline)),
+          ],
         ),
       ],
     );
@@ -130,39 +170,26 @@ class _UserListState extends State<UserList> {
                       borderRadius: BorderRadius.circular(8)),
                   isDense: true,
                 ),
+                onSubmitted: (_) => _load(page: 1),
               ),
             ),
             const SizedBox(width: 12),
             Expanded(
               child: TextField(
-                controller: _usernameController,
+                controller: _emailController,
                 decoration: InputDecoration(
-                  labelText: "Search by username",
-                  prefixIcon: const Icon(Icons.alternate_email),
+                  labelText: "Search by email",
+                  prefixIcon: const Icon(Icons.email_outlined),
                   border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(8)),
                   isDense: true,
                 ),
+                onSubmitted: (_) => _load(page: 1),
               ),
             ),
             const SizedBox(width: 12),
             ElevatedButton.icon(
-              onPressed: () async {
-                try {
-                  setState(() => isLoading = true);
-                  var data = await _userProvider.get(filter: {
-                    "name": _nameController.text,
-                    "username": _usernameController.text,
-                  });
-                  setState(() {
-                    result = data;
-                    isLoading = false;
-                  });
-                } on Exception catch (e) {
-                  setState(() => isLoading = false);
-                  alertBox(context, 'Error', e.toString());
-                }
-              },
+              onPressed: () => _load(page: 1),
               icon: const Icon(Icons.search),
               label: const Text("Search"),
             ),
@@ -199,7 +226,9 @@ class _UserListState extends State<UserList> {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         clipBehavior: Clip.antiAlias,
         child: SingleChildScrollView(
-          child: DataTable(
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: DataTable(
             headingRowColor: WidgetStateProperty.all(
                 theme.colorScheme.primaryContainer.withValues(alpha: 0.5)),
             headingTextStyle: theme.textTheme.labelLarge?.copyWith(
@@ -214,185 +243,62 @@ class _UserListState extends State<UserList> {
               DataColumn(label: Text("Username")),
               DataColumn(label: Text("Email")),
               DataColumn(label: Text("Role")),
+              DataColumn(label: Text("City")),
               DataColumn(label: Text("Status")),
               DataColumn(label: Text("Actions")),
             ],
             rows: users.map((e) {
               final fullName =
                   '${e.firstName ?? ''} ${e.lastName ?? ''}'.trim();
-              final initials = _initials(e.firstName, e.lastName);
               return DataRow(
-                onSelectChanged: (value) async {
-                  final refresh = await Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (context) => UserDetailsScreen(user: e),
-                    ),
-                  );
-                  if (refresh == "reload") initTable();
-                },
+                onSelectChanged: (_) => _openDetails(e),
                 cells: [
-                  DataCell(
-                    Row(
-                      children: [
-                        CircleAvatar(
-                          radius: 18,
-                          backgroundColor:
-                              theme.colorScheme.primaryContainer,
-                          child: Text(
-                            initials,
-                            style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.bold,
-                              color: theme.colorScheme.onPrimaryContainer,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Text(fullName.isEmpty ? '—' : fullName),
-                      ],
-                    ),
-                  ),
+                  DataCell(Text(fullName.isEmpty ? '—' : fullName)),
                   DataCell(Text(e.username ?? '—')),
                   DataCell(Text(e.email ?? '—')),
-                  DataCell(_buildRoleChip(e.role, theme)),
-                  DataCell(_buildStatusChip(e.isActive, theme)),
+                  DataCell(Text(e.role == null || e.role!.isEmpty ? '—' : e.role!)),
+                  DataCell(Text(e.cityName == null || e.cityName!.isEmpty
+                      ? '—'
+                      : e.cityName!)),
+                  DataCell(Text((e.isActive ?? false) ? 'Active' : 'Inactive')),
                   DataCell(
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        IconButton(
-                          tooltip: "Edit",
-                          icon: Icon(Icons.edit_outlined,
-                              color: theme.colorScheme.primary),
-                          onPressed: () async {
-                            final refresh =
-                                await Navigator.of(context).push(
-                              MaterialPageRoute(
-                                builder: (context) =>
-                                    UserDetailsScreen(user: e),
-                              ),
-                            );
-                            if (refresh == "reload") initTable();
-                          },
-                        ),
-                        IconButton(
-                          tooltip: "Delete",
-                          icon: Icon(Icons.delete_outline,
-                              color: theme.colorScheme.error),
-                          onPressed: () => _confirmDelete(e, theme),
-                        ),
-                      ],
+                    TextButton(
+                      onPressed: () => _openDetails(e),
+                      child: const Text('Details'),
                     ),
                   ),
                 ],
               );
             }).toList(),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildRoleChip(String? role, ThemeData theme) {
-    if (role == null || role.isEmpty) return const Text('—');
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.secondaryContainer,
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Text(
-        role,
-        style: TextStyle(
-          fontSize: 12,
-          fontWeight: FontWeight.w600,
-          color: theme.colorScheme.onSecondaryContainer,
-        ),
-      ),
-    );
-  }
-
-  Widget _buildStatusChip(bool? isActive, ThemeData theme) {
-    final active = isActive ?? false;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(
-        color: active
-            ? Colors.green.shade100
-            : theme.colorScheme.errorContainer,
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            active ? Icons.check_circle_outline : Icons.cancel_outlined,
-            size: 14,
-            color: active ? Colors.green.shade700 : theme.colorScheme.error,
-          ),
-          const SizedBox(width: 4),
-          Text(
-            active ? 'Active' : 'Inactive',
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-              color: active
-                  ? Colors.green.shade700
-                  : theme.colorScheme.error,
             ),
           ),
-        ],
-      ),
-    );
-  }
-
-  void _confirmDelete(User e, ThemeData theme) {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: Row(
-          children: [
-            Icon(Icons.warning_amber_rounded,
-                color: theme.colorScheme.error),
-            const SizedBox(width: 8),
-            const Text("Delete User"),
-          ],
         ),
-        content: Text(
-            "Are you sure you want to delete ${e.firstName ?? 'this user'}? This action cannot be undone."),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text("Cancel"),
-          ),
-          FilledButton(
-            style: FilledButton.styleFrom(
-                backgroundColor: theme.colorScheme.error),
-            onPressed: () async {
-              try {
-                await _userProvider.remove(e.id!);
-                if (!context.mounted) return;
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                      content: Text("User deleted successfully")),
-                );
-                Navigator.pop(context);
-                initTable();
-              } on Exception catch (ex) {
-                alertBoxMoveBack(context, "Error", ex.toString());
-              }
-            },
-            child: const Text("Delete"),
-          ),
-        ],
       ),
     );
   }
 
-  String _initials(String? first, String? last) {
-    final f = (first?.isNotEmpty == true) ? first![0].toUpperCase() : '';
-    final l = (last?.isNotEmpty == true) ? last![0].toUpperCase() : '';
-    return '$f$l';
+  Widget _buildPager(ThemeData theme) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.end,
+        children: [
+          Text(
+            'Page $_page of $_totalPages',
+            style: theme.textTheme.bodyMedium,
+          ),
+          const SizedBox(width: 12),
+          OutlinedButton(
+            onPressed: _page > 1 ? () => _load(page: _page - 1) : null,
+            child: const Text('Previous'),
+          ),
+          const SizedBox(width: 8),
+          OutlinedButton(
+            onPressed: _page < _totalPages ? () => _load(page: _page + 1) : null,
+            child: const Text('Next'),
+          ),
+        ],
+      ),
+    );
   }
 }

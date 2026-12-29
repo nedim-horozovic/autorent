@@ -21,9 +21,12 @@ User _$UserFromJson(Map<String, dynamic> json) => User(
       ? null
       : DateTime.parse(json['lastLoginAt'] as String),
   phoneNumber: json['phoneNumber'] as String?,
+  cityId: (json['cityId'] as num?)?.toInt(),
+  cityName: json['cityName'] as String?,
   updatedAt: json['updatedAt'] == null
       ? null
       : DateTime.parse(json['updatedAt'] as String),
+  profileImageBase64: json['profileImageBase64'] as String?,
 );
 
 Map<String, dynamic> _$UserToJson(User instance) => <String, dynamic>{
@@ -37,5 +40,8 @@ Map<String, dynamic> _$UserToJson(User instance) => <String, dynamic>{
   'createdAt': instance.createdAt?.toIso8601String(),
   'lastLoginAt': instance.lastLoginAt?.toIso8601String(),
   'phoneNumber': instance.phoneNumber,
+  'cityId': instance.cityId,
+  'cityName': instance.cityName,
   'updatedAt': instance.updatedAt?.toIso8601String(),
+  'profileImageBase64': instance.profileImageBase64,
 };

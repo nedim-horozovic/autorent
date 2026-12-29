@@ -71,6 +71,11 @@ namespace AutoRent.Services
                     query = query.Where(r => r.VehicleId == search.VehicleId.Value);
                 }
 
+                if (search.UserId.HasValue)
+                {
+                    query = query.Where(r => r.UserId == search.UserId.Value);
+                }
+
                 if (search.DateFrom.HasValue)
                 {
                     query = query.Where(r => r.EndAt >= search.DateFrom.Value);

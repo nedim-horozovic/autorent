@@ -1,185 +1,147 @@
+import 'dart:convert';
+
 import 'package:autorent_desktop/layouts/master_screen.dart';
+import 'package:autorent_desktop/models/reservation.dart';
 import 'package:autorent_desktop/models/user.dart';
+import 'package:autorent_desktop/providers/reservation_provider.dart';
 import 'package:autorent_desktop/providers/user_provider.dart';
+import 'package:autorent_desktop/utils/utils_widgets.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:provider/provider.dart';
 
 class UserDetailsScreen extends StatefulWidget {
-  final User? user;
+  final int userId;
 
-  const UserDetailsScreen({super.key, this.user});
+  const UserDetailsScreen({super.key, required this.userId});
 
   @override
   State<UserDetailsScreen> createState() => _UserDetailsScreenState();
 }
 
 class _UserDetailsScreenState extends State<UserDetailsScreen> {
-  final _formKey = GlobalKey<FormBuilderState>();
-  Map<String, dynamic> _initialValue = {};
-
   late UserProvider _userProvider;
+  late ReservationProvider _reservationProvider;
+  User? _user;
+  List<Reservation> _reservations = [];
+  bool _loading = true;
 
   @override
   void initState() {
     super.initState();
-
-    _initialValue = {
-      'firstName': widget.user?.firstName ?? '',
-      'lastName': widget.user?.lastName ?? '',
-      'email': widget.user?.email ?? '',
-      'username': widget.user?.username ?? '',
-      'phoneNumber': widget.user?.phoneNumber ?? '',
-      'isActive': widget.user?.isActive ?? true,
-      'password': '',
-    };
-
     _userProvider = context.read<UserProvider>();
+    _reservationProvider = context.read<ReservationProvider>();
+    _load();
   }
 
-  bool get _isEditing => widget.user != null;
+  Future<void> _load() async {
+    setState(() => _loading = true);
+    try {
+      final user = await _userProvider.getById(widget.userId);
+      final reservations = await _reservationProvider.get(
+            filter: {
+              'userId': widget.userId,
+              'page': 1,
+              'pageSize': 50,
+              'includeTotalCount': true,
+            },
+          );
+      if (!mounted) return;
+      setState(() {
+        _user = user;
+        _reservations = reservations.items ?? [];
+        _loading = false;
+      });
+    } on Exception catch (e) {
+      if (!mounted) return;
+      setState(() => _loading = false);
+      alertBox(context, 'Error', e.toString());
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final user = _user;
+    final fullName =
+        '${user?.firstName ?? ''} ${user?.lastName ?? ''}'.trim();
 
     return MasterScreen(
-      title: _isEditing ? 'Edit User' : 'Create User',
-      child: Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(32.0),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 760),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                _buildHeader(theme),
-                const SizedBox(height: 24),
-                _buildPersonalSection(theme),
-                const SizedBox(height: 16),
-                _buildAccountSection(theme),
-                const SizedBox(height: 16),
-                _buildStatusSection(theme),
-                const SizedBox(height: 24),
-                _buildActions(theme),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildHeader(ThemeData theme) {
-    final fullName =
-        '${widget.user?.firstName ?? ''} ${widget.user?.lastName ?? ''}'.trim();
-    return Row(
-      children: [
-        CircleAvatar(
-          radius: 32,
-          backgroundColor: theme.colorScheme.primaryContainer,
-          child: _isEditing
-              ? Text(
-                  _initials(widget.user?.firstName, widget.user?.lastName),
-                  style: TextStyle(
-                    fontSize: 22,
-                    fontWeight: FontWeight.bold,
-                    color: theme.colorScheme.onPrimaryContainer,
+      title: 'User details',
+      child: _loading
+          ? const Center(child: CircularProgressIndicator())
+          : user == null
+              ? const Center(child: Text('User was not found.'))
+              : SingleChildScrollView(
+                  padding: const EdgeInsets.all(24),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      OutlinedButton.icon(
+                        onPressed: () => Navigator.of(context).pop(),
+                        icon: const Icon(Icons.arrow_back),
+                        label: const Text('Back'),
+                      ),
+                      const SizedBox(height: 20),
+                      _buildProfileCard(theme, user, fullName),
+                      const SizedBox(height: 20),
+                      _buildReservationsCard(theme),
+                    ],
                   ),
-                )
-              : Icon(Icons.person_add_outlined,
-                  size: 28, color: theme.colorScheme.onPrimaryContainer),
-        ),
-        const SizedBox(width: 18),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              _isEditing
-                  ? (fullName.isEmpty ? 'Edit User' : fullName)
-                  : 'New User',
-              style: theme.textTheme.headlineSmall
-                  ?.copyWith(fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 2),
-            Text(
-              _isEditing
-                  ? 'Update profile and account settings'
-                  : 'Fill in the details to create a new user',
-              style: theme.textTheme.bodyMedium
-                  ?.copyWith(color: theme.colorScheme.outline),
-            ),
-          ],
-        ),
-      ],
+                ),
     );
   }
 
-  Widget _buildSectionCard({
-    required ThemeData theme,
-    required String title,
-    required IconData icon,
-    required Widget child,
-  }) {
+  Widget _buildProfileCard(ThemeData theme, User user, String fullName) {
+    final hasImage = user.profileImageBase64 != null &&
+        user.profileImageBase64!.isNotEmpty;
+
     return Card(
       elevation: 2,
-      shape:
-          RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       child: Padding(
         padding: const EdgeInsets.all(20),
-        child: Column(
+        child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              children: [
-                Icon(icon, size: 18, color: theme.colorScheme.primary),
-                const SizedBox(width: 8),
-                Text(title,
-                    style: theme.textTheme.titleSmall?.copyWith(
+            CircleAvatar(
+              radius: 42,
+              backgroundColor: theme.colorScheme.primaryContainer,
+              backgroundImage: hasImage
+                  ? MemoryImage(base64Decode(user.profileImageBase64!))
+                  : null,
+              child: hasImage
+                  ? null
+                  : Text(
+                      _initials(user.firstName, user.lastName),
+                      style: TextStyle(
+                        fontSize: 22,
                         fontWeight: FontWeight.bold,
-                        color: theme.colorScheme.primary)),
-              ],
+                        color: theme.colorScheme.onPrimaryContainer,
+                      ),
+                    ),
             ),
-            const Divider(height: 20),
-            child,
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildPersonalSection(ThemeData theme) {
-    return _buildSectionCard(
-      theme: theme,
-      title: 'Personal Information',
-      icon: Icons.badge_outlined,
-      child: FormBuilder(
-        key: _formKey,
-        initialValue: _initialValue,
-        child: Column(
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: FormBuilderTextField(
-                    name: 'firstName',
-                    decoration: _inputDecoration('First Name', Icons.person_outline),
+            const SizedBox(width: 20),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    fullName.isEmpty ? 'User' : fullName,
+                    style: theme.textTheme.headlineSmall
+                        ?.copyWith(fontWeight: FontWeight.bold),
                   ),
-                ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: FormBuilderTextField(
-                    name: 'lastName',
-                    decoration: _inputDecoration('Last Name', Icons.person_outline),
+                  const SizedBox(height: 12),
+                  _infoRow('Username', user.username),
+                  _infoRow('Email', user.email),
+                  _infoRow('Phone', user.phoneNumber),
+                  _infoRow('City', user.cityName),
+                  _infoRow('Role', user.role),
+                  _infoRow(
+                    'Status',
+                    (user.isActive ?? false) ? 'Active' : 'Inactive',
                   ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            FormBuilderTextField(
-              name: 'phoneNumber',
-              decoration: _inputDecoration('Phone Number', Icons.phone_outlined),
-              keyboardType: TextInputType.phone,
+                ],
+              ),
             ),
           ],
         ),
@@ -187,116 +149,93 @@ class _UserDetailsScreenState extends State<UserDetailsScreen> {
     );
   }
 
-  Widget _buildAccountSection(ThemeData theme) {
-    return _buildSectionCard(
-      theme: theme,
-      title: 'Account Details',
-      icon: Icons.manage_accounts_outlined,
-      child: Column(
+  Widget _infoRow(String label, String? value) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 6),
+      child: Row(
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: FormBuilderTextField(
-                  name: 'username',
-                  decoration:
-                      _inputDecoration('Username', Icons.alternate_email),
-                ),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: FormBuilderTextField(
-                  name: 'email',
-                  decoration: _inputDecoration('Email', Icons.email_outlined),
-                  keyboardType: TextInputType.emailAddress,
-                ),
-              ),
-            ],
-          ),
-          if (!_isEditing) ...[
-            const SizedBox(height: 16),
-            FormBuilderTextField(
-              name: 'password',
-              decoration: _inputDecoration('Password', Icons.lock_outline),
-              obscureText: true,
+          SizedBox(
+            width: 110,
+            child: Text(
+              label,
+              style: const TextStyle(fontWeight: FontWeight.w600),
             ),
-          ],
+          ),
+          Expanded(
+            child: Text(value == null || value.isEmpty ? '—' : value),
+          ),
         ],
       ),
     );
   }
 
-  Widget _buildStatusSection(ThemeData theme) {
-    return _buildSectionCard(
-      theme: theme,
-      title: 'Account Status',
-      icon: Icons.toggle_on_outlined,
-      child: FormBuilderCheckbox(
-        name: 'isActive',
-        title: const Text("Active account"),
-        subtitle: const Text("User can log in and access the system"),
-        activeColor: theme.colorScheme.primary,
-        decoration: const InputDecoration(border: InputBorder.none),
+  Widget _buildReservationsCard(ThemeData theme) {
+    return Card(
+      elevation: 2,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      clipBehavior: Clip.antiAlias,
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Reservation history',
+              style: theme.textTheme.titleMedium
+                  ?.copyWith(fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 12),
+            if (_reservations.isEmpty)
+              Text(
+                'This user has no reservations.',
+                style: theme.textTheme.bodyMedium
+                    ?.copyWith(color: theme.colorScheme.outline),
+              )
+            else
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: DataTable(
+                  columns: const [
+                    DataColumn(label: Text('Vehicle')),
+                    DataColumn(label: Text('Pickup')),
+                    DataColumn(label: Text('Start')),
+                    DataColumn(label: Text('End')),
+                    DataColumn(label: Text('Total')),
+                    DataColumn(label: Text('Status')),
+                  ],
+                  rows: _reservations.map((reservation) {
+                    final total = reservation.totalPrice == null
+                        ? '—'
+                        : '${reservation.totalPrice!.toStringAsFixed(2)} ${reservation.currency ?? 'EUR'}';
+                    return DataRow(
+                      cells: [
+                        DataCell(Text(reservation.vehicleName ?? '—')),
+                        DataCell(Text(reservation.pickupLocationName ?? '—')),
+                        DataCell(Text(_formatDate(reservation.startAt))),
+                        DataCell(Text(_formatDate(reservation.endAt))),
+                        DataCell(Text(total)),
+                        DataCell(Text(reservation.status ?? '—')),
+                      ],
+                    );
+                  }).toList(),
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }
 
-  InputDecoration _inputDecoration(String label, IconData icon) {
-    return InputDecoration(
-      labelText: label,
-      prefixIcon: Icon(icon, size: 20),
-      border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
-      isDense: true,
-    );
-  }
-
-  Widget _buildActions(ThemeData theme) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.end,
-      children: [
-        OutlinedButton.icon(
-          onPressed: () => Navigator.of(context).pop(),
-          icon: const Icon(Icons.close),
-          label: const Text("Cancel"),
-        ),
-        const SizedBox(width: 12),
-        FilledButton.icon(
-          onPressed: _save,
-          icon: Icon(_isEditing ? Icons.save_outlined : Icons.person_add_outlined),
-          label: Text(_isEditing ? "Save Changes" : "Create User"),
-        ),
-      ],
-    );
-  }
-
-  Future _save() async {
-    if (_formKey.currentState?.saveAndValidate() ?? false) {
-      var formData =
-          Map<String, dynamic>.from(_formKey.currentState!.value);
-
-      if (_isEditing) {
-        formData.remove('password');
-      }
-
-      try {
-        if (_isEditing) {
-          await _userProvider.update(widget.user!.id!, formData);
-        } else {
-          await _userProvider.insert(formData);
-        }
-
-        if (!mounted) return;
-        Navigator.of(context).pop("reload");
-      } catch (e) {
-        if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text("Error saving user: $e"),
-            backgroundColor: Theme.of(context).colorScheme.error,
-          ),
-        );
-      }
-    }
+  String _formatDate(String? value) {
+    if (value == null || value.isEmpty) return '—';
+    final parsed = DateTime.tryParse(value);
+    if (parsed == null) return value;
+    final local = parsed.toLocal();
+    final month = local.month.toString().padLeft(2, '0');
+    final day = local.day.toString().padLeft(2, '0');
+    final hour = local.hour.toString().padLeft(2, '0');
+    final minute = local.minute.toString().padLeft(2, '0');
+    return '${local.year}-$month-$day $hour:$minute';
   }
 
   String _initials(String? first, String? last) {
