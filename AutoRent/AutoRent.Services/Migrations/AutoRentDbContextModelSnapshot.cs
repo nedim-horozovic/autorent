@@ -191,6 +191,83 @@ namespace AutoRent.Services.Migrations
                         });
                 });
 
+            modelBuilder.Entity("AutoRent.Services.Database.DamageReport", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<int>("ReservationId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ReservationId");
+
+                    b.HasIndex("Status");
+
+                    b.HasIndex("UserId", "CreatedAt");
+
+                    b.ToTable("DamageReports");
+                });
+
+            modelBuilder.Entity("AutoRent.Services.Database.DamageReportPhoto", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Base64Content")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("DamageReportId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("FileName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DamageReportId");
+
+                    b.ToTable("DamageReportPhotos");
+                });
+
             modelBuilder.Entity("AutoRent.Services.Database.Favorite", b =>
                 {
                     b.Property<int>("Id")
@@ -1401,6 +1478,36 @@ namespace AutoRent.Services.Migrations
                     b.Navigation("Country");
                 });
 
+            modelBuilder.Entity("AutoRent.Services.Database.DamageReport", b =>
+                {
+                    b.HasOne("AutoRent.Services.Database.Reservation", "Reservation")
+                        .WithMany()
+                        .HasForeignKey("ReservationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("AutoRent.Services.Database.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Reservation");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("AutoRent.Services.Database.DamageReportPhoto", b =>
+                {
+                    b.HasOne("AutoRent.Services.Database.DamageReport", "DamageReport")
+                        .WithMany("Photos")
+                        .HasForeignKey("DamageReportId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("DamageReport");
+                });
+
             modelBuilder.Entity("AutoRent.Services.Database.Favorite", b =>
                 {
                     b.HasOne("AutoRent.Services.Database.User", "User")
@@ -1611,6 +1718,11 @@ namespace AutoRent.Services.Migrations
             modelBuilder.Entity("AutoRent.Services.Database.Country", b =>
                 {
                     b.Navigation("Cities");
+                });
+
+            modelBuilder.Entity("AutoRent.Services.Database.DamageReport", b =>
+                {
+                    b.Navigation("Photos");
                 });
 
             modelBuilder.Entity("AutoRent.Services.Database.Reservation", b =>

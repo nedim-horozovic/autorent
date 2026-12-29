@@ -210,6 +210,34 @@ namespace AutoRent.Services.Database
 
             modelBuilder.Entity<PasswordResetToken>()
                 .HasIndex(t => t.TokenHash);
+
+            modelBuilder.Entity<DamageReport>()
+                .HasOne(r => r.User)
+                .WithMany()
+                .HasForeignKey(r => r.UserId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<DamageReport>()
+                .HasOne(r => r.Reservation)
+                .WithMany()
+                .HasForeignKey(r => r.ReservationId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<DamageReport>()
+                .HasIndex(r => new { r.UserId, r.CreatedAt });
+
+            modelBuilder.Entity<DamageReport>()
+                .HasIndex(r => r.Status);
+
+            modelBuilder.Entity<DamageReportPhoto>()
+                .HasOne(p => p.DamageReport)
+                .WithMany(r => r.Photos)
+                .HasForeignKey(p => p.DamageReportId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<DamageReportPhoto>()
+                .Property(p => p.Base64Content)
+                .HasColumnType("nvarchar(max)");
         }
     }
 }
