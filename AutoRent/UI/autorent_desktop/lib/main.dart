@@ -14,6 +14,7 @@ import 'providers/user_provider.dart';
 import 'providers/vehicle_category_provider.dart';
 import 'providers/reservation_provider.dart';
 import 'providers/vehicle_provider.dart';
+import 'providers/damage_report_provider.dart';
 
 void main() {
   runApp(
@@ -30,6 +31,7 @@ void main() {
         ChangeNotifierProvider(create: (_)=> PickupLocationProvider()),
         ChangeNotifierProvider(create: (_)=> VehicleProvider()),
         ChangeNotifierProvider(create: (_)=> ReservationProvider()),
+        ChangeNotifierProvider(create: (_)=> DamageReportProvider()),
       ],
       child: const MyApp()));
 }

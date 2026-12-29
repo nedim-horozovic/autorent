@@ -32,6 +32,7 @@ namespace AutoRent.Services
             var query = _dbContext.DamageReports
                 .AsNoTracking()
                 .Include(r => r.User)
+                .Include(r => r.AssignedToUser)
                 .Include(r => r.Reservation)
                     .ThenInclude(r => r.Vehicle)
                 .Include(r => r.Photos)
@@ -240,6 +241,30 @@ namespace AutoRent.Services
             var report = await LoadTrackedReportAsync(id);
             DamageReportStateMachine.EnsureTransition(report.Status, DamageReportStatus.InProgress);
             report.Status = DamageReportStatus.InProgress;
+            report.AssignedToUserId ??= RequireUserId();
+            report.UpdatedAt = DateTime.UtcNow;
+            await _dbContext.SaveChangesAsync();
+            return await GetByIdAsync(id);
+        }
+
+        public async Task<DamageReportResponse> AssignAsync(int id, DamageReportAssignRequest request)
+        {
+            RequireAdmin();
+            var report = await LoadTrackedReportAsync(id);
+            if (report.Status == DamageReportStatus.Resolved)
+            {
+                throw new ClinetException("A resolved damage report cannot be assigned.");
+            }
+
+            var assignedUserId = request.UserId ?? RequireUserId();
+            var isAdmin = await _dbContext.UserRoles
+                .AnyAsync(ur => ur.UserId == assignedUserId && ur.Role.Name == "Admin");
+            if (!isAdmin)
+            {
+                throw new ClinetException("A damage report can be assigned only to an administrator.");
+            }
+
+            report.AssignedToUserId = assignedUserId;
             report.UpdatedAt = DateTime.UtcNow;
             await _dbContext.SaveChangesAsync();
             return await GetByIdAsync(id);
@@ -261,6 +286,7 @@ namespace AutoRent.Services
             return _dbContext.DamageReports
                 .AsNoTracking()
                 .Include(r => r.User)
+                .Include(r => r.AssignedToUser)
                 .Include(r => r.Reservation)
                     .ThenInclude(r => r.Vehicle)
                 .Include(r => r.Photos);
@@ -337,6 +363,10 @@ namespace AutoRent.Services
                 Status = DamageReportStateMachine.Format(report.Status),
                 CreatedAt = report.CreatedAt,
                 UpdatedAt = report.UpdatedAt,
+                AssignedToUserId = report.AssignedToUserId,
+                AssignedToUserName = report.AssignedToUser == null
+                    ? null
+                    : $"{report.AssignedToUser.FirstName} {report.AssignedToUser.LastName}",
                 PhotoCount = photos.Count,
                 Photos = photos
             };

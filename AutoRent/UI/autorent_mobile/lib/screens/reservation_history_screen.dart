@@ -1,5 +1,6 @@
 import 'package:autorent_mobile/models/reservation.dart';
 import 'package:autorent_mobile/providers/reservation_provider.dart';
+import 'package:autorent_mobile/screens/damage_report_form_screen.dart';
 import 'package:autorent_mobile/screens/reservation_details_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -73,20 +74,44 @@ class _ReservationHistoryScreenState extends State<ReservationHistoryScreen> {
                         itemCount: _reservations.length,
                         itemBuilder: (context, index) {
                           final reservation = _reservations[index];
+                          final canReport = reservation.status == 'Active' ||
+                              reservation.status == 'Completed';
                           return Card(
-                            child: ListTile(
-                              title: Text(reservation.vehicleName ?? ''),
-                              subtitle: Text(
-                                '${_formatDateTime(reservation.startAt)} - ${_formatDateTime(reservation.endAt)}\n'
-                                '${reservation.totalPrice?.toStringAsFixed(2) ?? '0.00'} ${reservation.currency ?? 'EUR'}',
-                              ),
-                              isThreeLine: true,
-                              trailing: Text(
-                                reservation.isPaid == true
-                                    ? 'Paid'
-                                    : (reservation.status ?? ''),
-                              ),
-                              onTap: () => _openDetails(reservation),
+                            child: Column(
+                              children: [
+                                ListTile(
+                                  title: Text(reservation.vehicleName ?? ''),
+                                  subtitle: Text(
+                                    '${_formatDateTime(reservation.startAt)} - ${_formatDateTime(reservation.endAt)}\n'
+                                    '${reservation.totalPrice?.toStringAsFixed(2) ?? '0.00'} ${reservation.currency ?? 'EUR'}',
+                                  ),
+                                  isThreeLine: true,
+                                  trailing: Text(
+                                    reservation.isPaid == true
+                                        ? 'Paid'
+                                        : (reservation.status ?? ''),
+                                  ),
+                                  onTap: () => _openDetails(reservation),
+                                ),
+                                if (canReport)
+                                  Align(
+                                    alignment: Alignment.centerRight,
+                                    child: TextButton(
+                                      onPressed: () async {
+                                        await Navigator.of(context).push(
+                                          MaterialPageRoute(
+                                            builder: (context) =>
+                                                DamageReportFormScreen(
+                                              reservation: reservation,
+                                            ),
+                                          ),
+                                        );
+                                        await _load();
+                                      },
+                                      child: const Text('Report issue'),
+                                    ),
+                                  ),
+                              ],
                             ),
                           );
                         },

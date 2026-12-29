@@ -122,6 +122,20 @@ public class DamageReportsController : ControllerBase
     }
 
     [Authorize(Roles = "Admin")]
+    [HttpPost("{id}/assign")]
+    public async Task<ActionResult<DamageReportResponse>> Assign(int id, [FromBody] DamageReportAssignRequest? request)
+    {
+        try
+        {
+            return Ok(await _damageReportService.AssignAsync(id, request ?? new DamageReportAssignRequest()));
+        }
+        catch (KeyNotFoundException)
+        {
+            return NotFound();
+        }
+    }
+
+    [Authorize(Roles = "Admin")]
     [HttpPost("{id}/resolve")]
     public async Task<ActionResult<DamageReportResponse>> Resolve(int id)
     {

@@ -15,5 +15,6 @@ namespace AutoRent.Services
         Task<DamageReportPhotoResponse> UploadPhotoAsync(int id, string fileName, string? contentType, byte[] content);
         Task<DamageReportResponse> StartAsync(int id);
         Task<DamageReportResponse> ResolveAsync(int id);
+        Task<DamageReportResponse> AssignAsync(int id, DamageReportAssignRequest request);
     }
 }

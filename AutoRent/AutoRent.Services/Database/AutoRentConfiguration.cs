@@ -224,6 +224,12 @@ namespace AutoRent.Services.Database
                 .OnDelete(DeleteBehavior.Restrict);
 
             modelBuilder.Entity<DamageReport>()
+                .HasOne(r => r.AssignedToUser)
+                .WithMany()
+                .HasForeignKey(r => r.AssignedToUserId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<DamageReport>()
                 .HasIndex(r => new { r.UserId, r.CreatedAt });
 
             modelBuilder.Entity<DamageReport>()

@@ -28,6 +28,10 @@ namespace AutoRent.Services.Database
 
         public DateTime? UpdatedAt { get; set; }
 
+        public int? AssignedToUserId { get; set; }
+
+        public User? AssignedToUser { get; set; }
+
         public ICollection<DamageReportPhoto> Photos { get; set; } = new List<DamageReportPhoto>();
     }
 }

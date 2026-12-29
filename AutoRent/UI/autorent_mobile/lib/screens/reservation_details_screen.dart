@@ -1,5 +1,9 @@
+import 'package:autorent_mobile/models/damage_report.dart';
 import 'package:autorent_mobile/models/reservation.dart';
+import 'package:autorent_mobile/providers/damage_report_provider.dart';
 import 'package:autorent_mobile/providers/reservation_provider.dart';
+import 'package:autorent_mobile/screens/damage_report_details_screen.dart';
+import 'package:autorent_mobile/screens/damage_report_form_screen.dart';
 import 'package:autorent_mobile/screens/payment_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -16,6 +20,7 @@ class ReservationDetailsScreen extends StatefulWidget {
 
 class _ReservationDetailsScreenState extends State<ReservationDetailsScreen> {
   Reservation? _reservation;
+  List<DamageReport> _reports = [];
   bool _loading = true;
   bool _cancelling = false;
   String? _error;
@@ -32,11 +37,16 @@ class _ReservationDetailsScreenState extends State<ReservationDetailsScreen> {
       _error = null;
     });
     try {
-      final reservation =
-          await context.read<ReservationProvider>().getById(widget.reservationId);
+      final reservationProvider = context.read<ReservationProvider>();
+      final reportProvider = context.read<DamageReportProvider>();
+      final reservation = await reservationProvider.getById(widget.reservationId);
+      final reports = await reportProvider.getMine();
       if (!mounted) return;
       setState(() {
         _reservation = reservation;
+        _reports = reports
+            .where((report) => report.reservationId == widget.reservationId)
+            .toList();
         _loading = false;
       });
     } catch (e) {
@@ -102,6 +112,8 @@ class _ReservationDetailsScreenState extends State<ReservationDetailsScreen> {
     final reservation = _reservation;
     final canCancel =
         reservation?.status == 'Pending' || reservation?.status == 'Confirmed';
+    final canReport =
+        reservation?.status == 'Active' || reservation?.status == 'Completed';
 
     return Scaffold(
       appBar: AppBar(title: const Text('Reservation details')),
@@ -159,6 +171,54 @@ class _ReservationDetailsScreenState extends State<ReservationDetailsScreen> {
                             onPressed: _cancelling ? null : _cancel,
                             child: Text(
                               _cancelling ? 'Cancelling...' : 'Cancel reservation',
+                            ),
+                          ),
+                        ],
+                        if (canReport) ...[
+                          const SizedBox(height: 12),
+                          OutlinedButton(
+                            onPressed: () async {
+                              await Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder: (context) => DamageReportFormScreen(
+                                    reservation: reservation,
+                                  ),
+                                ),
+                              );
+                              await _load();
+                            },
+                            child: const Text('Report a problem'),
+                          ),
+                        ],
+                        if (_reports.isNotEmpty) ...[
+                          const SizedBox(height: 24),
+                          Text(
+                            'Damage reports',
+                            style: Theme.of(context)
+                                .textTheme
+                                .titleMedium
+                                ?.copyWith(fontWeight: FontWeight.bold),
+                          ),
+                          const SizedBox(height: 8),
+                          ..._reports.map(
+                            (report) => ListTile(
+                              contentPadding: EdgeInsets.zero,
+                              title: Text(report.type ?? 'Report'),
+                              subtitle: Text(report.status ?? ''),
+                              trailing: const Icon(Icons.chevron_right),
+                              onTap: report.id == null
+                                  ? null
+                                  : () async {
+                                      await Navigator.of(context).push(
+                                        MaterialPageRoute(
+                                          builder: (context) =>
+                                              DamageReportDetailsScreen(
+                                            reportId: report.id!,
+                                          ),
+                                        ),
+                                      );
+                                      await _load();
+                                    },
                             ),
                           ),
                         ],
