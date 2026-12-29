@@ -84,6 +84,7 @@ builder.Services.AddScoped<IReservationService, ReservationService>();
 builder.Services.AddScoped<IPaymentService, PaymentService>();
 builder.Services.AddScoped<IDamageReportService, DamageReportService>();
 builder.Services.AddScoped<IServiceRecordService, ServiceRecordService>();
+builder.Services.AddScoped<IReviewService, ReviewService>();
 builder.Services.AddHttpClient<IPayPalGateway, PayPalGateway>();
 
 
@@ -119,6 +120,7 @@ builder.Services.AddScoped<IValidator<ReservationInsertRequest>, ReservationInse
 builder.Services.AddScoped<IValidator<ReservationRejectRequest>, ReservationRejectValidator>();
 builder.Services.AddScoped<IValidator<DamageReportInsertRequest>, DamageReportInsertValidator>();
 builder.Services.AddScoped<IValidator<ServiceRecordInsertRequest>, ServiceRecordInsertValidator>();
+builder.Services.AddScoped<IValidator<ReviewInsertRequest>, ReviewInsertValidator>();
 
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();

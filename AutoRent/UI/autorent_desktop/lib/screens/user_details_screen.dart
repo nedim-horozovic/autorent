@@ -2,8 +2,10 @@ import 'dart:convert';
 
 import 'package:autorent_desktop/layouts/master_screen.dart';
 import 'package:autorent_desktop/models/reservation.dart';
+import 'package:autorent_desktop/models/review.dart';
 import 'package:autorent_desktop/models/user.dart';
 import 'package:autorent_desktop/providers/reservation_provider.dart';
+import 'package:autorent_desktop/providers/review_provider.dart';
 import 'package:autorent_desktop/providers/user_provider.dart';
 import 'package:autorent_desktop/utils/utils_widgets.dart';
 import 'package:flutter/material.dart';
@@ -21,8 +23,10 @@ class UserDetailsScreen extends StatefulWidget {
 class _UserDetailsScreenState extends State<UserDetailsScreen> {
   late UserProvider _userProvider;
   late ReservationProvider _reservationProvider;
+  late ReviewProvider _reviewProvider;
   User? _user;
   List<Reservation> _reservations = [];
+  List<Review> _reviews = [];
   bool _loading = true;
 
   @override
@@ -30,6 +34,7 @@ class _UserDetailsScreenState extends State<UserDetailsScreen> {
     super.initState();
     _userProvider = context.read<UserProvider>();
     _reservationProvider = context.read<ReservationProvider>();
+    _reviewProvider = context.read<ReviewProvider>();
     _load();
   }
 
@@ -45,10 +50,19 @@ class _UserDetailsScreenState extends State<UserDetailsScreen> {
               'includeTotalCount': true,
             },
           );
+      final reviews = await _reviewProvider.get(
+            filter: {
+              'userId': widget.userId,
+              'page': 1,
+              'pageSize': 50,
+              'includeTotalCount': true,
+            },
+          );
       if (!mounted) return;
       setState(() {
         _user = user;
         _reservations = reservations.items ?? [];
+        _reviews = reviews.items ?? [];
         _loading = false;
       });
     } on Exception catch (e) {
@@ -85,6 +99,8 @@ class _UserDetailsScreenState extends State<UserDetailsScreen> {
                       _buildProfileCard(theme, user, fullName),
                       const SizedBox(height: 20),
                       _buildReservationsCard(theme),
+                      const SizedBox(height: 20),
+                      _buildReviewsCard(theme),
                     ],
                   ),
                 ),
@@ -215,6 +231,64 @@ class _UserDetailsScreenState extends State<UserDetailsScreen> {
                         DataCell(Text(_formatDate(reservation.endAt))),
                         DataCell(Text(total)),
                         DataCell(Text(reservation.status ?? '—')),
+                      ],
+                    );
+                  }).toList(),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildReviewsCard(ThemeData theme) {
+    return Card(
+      elevation: 2,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      clipBehavior: Clip.antiAlias,
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Reviews',
+              style: theme.textTheme.titleMedium
+                  ?.copyWith(fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 12),
+            if (_reviews.isEmpty)
+              Text(
+                'This user has no reviews.',
+                style: theme.textTheme.bodyMedium
+                    ?.copyWith(color: theme.colorScheme.outline),
+              )
+            else
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: DataTable(
+                  columns: const [
+                    DataColumn(label: Text('Vehicle')),
+                    DataColumn(label: Text('Rating')),
+                    DataColumn(label: Text('Comment')),
+                    DataColumn(label: Text('Date')),
+                  ],
+                  rows: _reviews.map((review) {
+                    return DataRow(
+                      cells: [
+                        DataCell(Text(review.vehicleName ?? '—')),
+                        DataCell(Text('${review.rating ?? 0}/5')),
+                        DataCell(
+                          SizedBox(
+                            width: 280,
+                            child: Text(
+                              review.comment ?? '—',
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ),
+                        DataCell(Text(_formatDate(review.createdAt))),
                       ],
                     );
                   }).toList(),

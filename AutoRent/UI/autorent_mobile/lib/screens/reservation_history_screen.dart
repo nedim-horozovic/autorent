@@ -1,7 +1,10 @@
 import 'package:autorent_mobile/models/reservation.dart';
 import 'package:autorent_mobile/providers/reservation_provider.dart';
 import 'package:autorent_mobile/screens/damage_report_form_screen.dart';
+import 'package:autorent_mobile/models/review.dart';
+import 'package:autorent_mobile/providers/review_provider.dart';
 import 'package:autorent_mobile/screens/reservation_details_screen.dart';
+import 'package:autorent_mobile/screens/review_form_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -15,6 +18,7 @@ class ReservationHistoryScreen extends StatefulWidget {
 
 class _ReservationHistoryScreenState extends State<ReservationHistoryScreen> {
   List<Reservation> _reservations = [];
+  Set<int> _eligibleReservationIds = {};
   bool _loading = true;
   String? _error;
 
@@ -30,10 +34,17 @@ class _ReservationHistoryScreenState extends State<ReservationHistoryScreen> {
       _error = null;
     });
     try {
-      final reservations = await context.read<ReservationProvider>().getMine();
+      final reservationProvider = context.read<ReservationProvider>();
+      final reviewProvider = context.read<ReviewProvider>();
+      final reservations = await reservationProvider.getMine();
+      final eligible = await reviewProvider.getEligible();
       if (!mounted) return;
       setState(() {
         _reservations = reservations;
+        _eligibleReservationIds = eligible
+            .where((item) => item.reservationId != null)
+            .map((item) => item.reservationId!)
+            .toSet();
         _loading = false;
       });
     } catch (e) {
@@ -76,6 +87,8 @@ class _ReservationHistoryScreenState extends State<ReservationHistoryScreen> {
                           final reservation = _reservations[index];
                           final canReport = reservation.status == 'Active' ||
                               reservation.status == 'Completed';
+                          final canReview = reservation.id != null &&
+                              _eligibleReservationIds.contains(reservation.id);
                           return Card(
                             child: Column(
                               children: [
@@ -93,22 +106,51 @@ class _ReservationHistoryScreenState extends State<ReservationHistoryScreen> {
                                   ),
                                   onTap: () => _openDetails(reservation),
                                 ),
-                                if (canReport)
+                                if (canReport || canReview)
                                   Align(
                                     alignment: Alignment.centerRight,
-                                    child: TextButton(
-                                      onPressed: () async {
-                                        await Navigator.of(context).push(
-                                          MaterialPageRoute(
-                                            builder: (context) =>
-                                                DamageReportFormScreen(
-                                              reservation: reservation,
-                                            ),
+                                    child: Row(
+                                      mainAxisAlignment: MainAxisAlignment.end,
+                                      children: [
+                                        if (canReview)
+                                          TextButton(
+                                            onPressed: () async {
+                                              await Navigator.of(context).push(
+                                                MaterialPageRoute(
+                                                  builder: (context) =>
+                                                      ReviewFormScreen(
+                                                    eligible: ReviewEligible(
+                                                      reservationId:
+                                                          reservation.id,
+                                                      vehicleId:
+                                                          reservation.vehicleId,
+                                                      vehicleName: reservation
+                                                          .vehicleName,
+                                                      endAt: reservation.endAt,
+                                                    ),
+                                                  ),
+                                                ),
+                                              );
+                                              await _load();
+                                            },
+                                            child: const Text('Leave review'),
                                           ),
-                                        );
-                                        await _load();
-                                      },
-                                      child: const Text('Report issue'),
+                                        if (canReport)
+                                          TextButton(
+                                            onPressed: () async {
+                                              await Navigator.of(context).push(
+                                                MaterialPageRoute(
+                                                  builder: (context) =>
+                                                      DamageReportFormScreen(
+                                                    reservation: reservation,
+                                                  ),
+                                                ),
+                                              );
+                                              await _load();
+                                            },
+                                            child: const Text('Report issue'),
+                                          ),
+                                      ],
                                     ),
                                   ),
                               ],

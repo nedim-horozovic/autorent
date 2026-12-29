@@ -4,7 +4,10 @@ import 'package:autorent_mobile/providers/damage_report_provider.dart';
 import 'package:autorent_mobile/providers/reservation_provider.dart';
 import 'package:autorent_mobile/screens/damage_report_details_screen.dart';
 import 'package:autorent_mobile/screens/damage_report_form_screen.dart';
+import 'package:autorent_mobile/models/review.dart';
+import 'package:autorent_mobile/providers/review_provider.dart';
 import 'package:autorent_mobile/screens/payment_screen.dart';
+import 'package:autorent_mobile/screens/review_form_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -21,6 +24,7 @@ class ReservationDetailsScreen extends StatefulWidget {
 class _ReservationDetailsScreenState extends State<ReservationDetailsScreen> {
   Reservation? _reservation;
   List<DamageReport> _reports = [];
+  bool _canReview = false;
   bool _loading = true;
   bool _cancelling = false;
   String? _error;
@@ -39,14 +43,19 @@ class _ReservationDetailsScreenState extends State<ReservationDetailsScreen> {
     try {
       final reservationProvider = context.read<ReservationProvider>();
       final reportProvider = context.read<DamageReportProvider>();
+      final reviewProvider = context.read<ReviewProvider>();
       final reservation = await reservationProvider.getById(widget.reservationId);
       final reports = await reportProvider.getMine();
+      final eligible = await reviewProvider.getEligible();
       if (!mounted) return;
       setState(() {
         _reservation = reservation;
         _reports = reports
             .where((report) => report.reservationId == widget.reservationId)
             .toList();
+        _canReview = eligible.any(
+          (item) => item.reservationId == widget.reservationId,
+        );
         _loading = false;
       });
     } catch (e) {
@@ -172,6 +181,27 @@ class _ReservationDetailsScreenState extends State<ReservationDetailsScreen> {
                             child: Text(
                               _cancelling ? 'Cancelling...' : 'Cancel reservation',
                             ),
+                          ),
+                        ],
+                        if (_canReview) ...[
+                          const SizedBox(height: 12),
+                          OutlinedButton(
+                            onPressed: () async {
+                              await Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder: (context) => ReviewFormScreen(
+                                    eligible: ReviewEligible(
+                                      reservationId: reservation.id,
+                                      vehicleId: reservation.vehicleId,
+                                      vehicleName: reservation.vehicleName,
+                                      endAt: reservation.endAt,
+                                    ),
+                                  ),
+                                ),
+                              );
+                              await _load();
+                            },
+                            child: const Text('Leave review'),
                           ),
                         ],
                         if (canReport) ...[

@@ -256,6 +256,31 @@ namespace AutoRent.Services.Database
 
             modelBuilder.Entity<ServiceRecord>()
                 .HasIndex(r => r.ServiceDate);
+
+            modelBuilder.Entity<Review>()
+                .HasOne(r => r.User)
+                .WithMany()
+                .HasForeignKey(r => r.UserId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<Review>()
+                .HasOne(r => r.Reservation)
+                .WithMany()
+                .HasForeignKey(r => r.ReservationId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<Review>()
+                .HasOne(r => r.Vehicle)
+                .WithMany()
+                .HasForeignKey(r => r.VehicleId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<Review>()
+                .HasIndex(r => r.ReservationId)
+                .IsUnique();
+
+            modelBuilder.Entity<Review>()
+                .HasIndex(r => new { r.UserId, r.CreatedAt });
         }
     }
 }
