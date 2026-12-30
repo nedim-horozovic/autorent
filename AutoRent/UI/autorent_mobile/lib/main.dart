@@ -2,6 +2,7 @@ import 'package:autorent_mobile/providers/auth_provider.dart';
 import 'package:autorent_mobile/providers/city_provider.dart';
 import 'package:autorent_mobile/providers/damage_report_provider.dart';
 import 'package:autorent_mobile/providers/favorite_provider.dart';
+import 'package:autorent_mobile/providers/notification_provider.dart';
 import 'package:autorent_mobile/providers/payment_provider.dart';
 import 'package:autorent_mobile/providers/pickup_location_provider.dart';
 import 'package:autorent_mobile/providers/recommendation_signal_provider.dart';
@@ -31,6 +32,7 @@ void main() {
         ChangeNotifierProvider(create: (_)=> PaymentProvider()),
         ChangeNotifierProvider(create: (_)=> DamageReportProvider()),
         ChangeNotifierProvider(create: (_)=> ReviewProvider()),
+        ChangeNotifierProvider(create: (_)=> NotificationProvider()),
       ],
       child: const MyApp()));
 }

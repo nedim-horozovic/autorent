@@ -32,6 +32,7 @@ namespace AutoRent.Services.Database
         public DbSet<DamageReportPhoto> DamageReportPhotos { get; set; }
         public DbSet<ServiceRecord> ServiceRecords { get; set; }
         public DbSet<Review> Reviews { get; set; }
+        public DbSet<Notification> Notifications { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

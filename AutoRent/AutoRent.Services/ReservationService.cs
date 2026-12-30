@@ -16,19 +16,22 @@ namespace AutoRent.Services
         private readonly IValidator<ReservationInsertRequest> _insertValidator;
         private readonly IValidator<ReservationRejectRequest> _rejectValidator;
         private readonly IPaymentService _paymentService;
+        private readonly INotificationService _notificationService;
 
         public ReservationService(
             AutoRentDbContext dbContext,
             IAuthenticatedUserAccessor userAccessor,
             IValidator<ReservationInsertRequest> insertValidator,
             IValidator<ReservationRejectRequest> rejectValidator,
-            IPaymentService paymentService)
+            IPaymentService paymentService,
+            INotificationService notificationService)
         {
             _dbContext = dbContext;
             _userAccessor = userAccessor;
             _insertValidator = insertValidator;
             _rejectValidator = rejectValidator;
             _paymentService = paymentService;
+            _notificationService = notificationService;
         }
 
         public async Task<PageResult<ReservationResponse>> GetAllAsync(ReservationSearch? search)
@@ -237,6 +240,11 @@ namespace AutoRent.Services
             await EnsureVehicleCanBeReservedAsync(vehicle, reservation.StartAt, reservation.EndAt, reservation.Id);
 
             await ChangeStatusAsync(reservation, ReservationStatus.Confirmed, null);
+            await _notificationService.CreateAsync(
+                reservation.UserId,
+                "Reservation confirmed",
+                $"{vehicle.Name} from {reservation.StartAt:yyyy-MM-dd HH:mm} to {reservation.EndAt:yyyy-MM-dd HH:mm} is confirmed.",
+                "Confirmed");
             return await GetByIdAsync(id);
         }
 
@@ -253,6 +261,11 @@ namespace AutoRent.Services
 
             ReservationStateMachine.EnsureTransition(reservation.Status, ReservationStatus.Cancelled);
             await ChangeStatusAsync(reservation, ReservationStatus.Cancelled, request.Reason.Trim());
+            await _notificationService.CreateAsync(
+                reservation.UserId,
+                "Reservation rejected",
+                $"Reservation #{reservation.Id} was rejected. {request.Reason.Trim()}",
+                "Cancelled");
             return await GetByIdAsync(id);
         }
 
@@ -276,6 +289,11 @@ namespace AutoRent.Services
 
             await _paymentService.RefundIfPaidAsync(reservation.Id);
             await ChangeStatusAsync(reservation, ReservationStatus.Cancelled, reason);
+            await _notificationService.CreateAsync(
+                reservation.UserId,
+                "Reservation cancelled",
+                $"Reservation #{reservation.Id} was cancelled.",
+                "Cancelled");
             return await GetByIdAsync(id);
         }
 

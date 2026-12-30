@@ -9,6 +9,7 @@ import 'package:autorent_mobile/providers/vehicle_category_provider.dart';
 import 'package:autorent_mobile/providers/vehicle_provider.dart';
 import 'package:autorent_mobile/screens/damage_report_list_screen.dart';
 import 'package:autorent_mobile/screens/favorites_screen.dart';
+import 'package:autorent_mobile/screens/notification_list_screen.dart';
 import 'package:autorent_mobile/screens/profile_screen.dart';
 import 'package:autorent_mobile/screens/reservation_history_screen.dart';
 import 'package:autorent_mobile/screens/review_list_screen.dart';
@@ -343,6 +344,19 @@ class _HomeScreenState extends State<HomeScreen> {
                   context,
                   MaterialPageRoute(
                     builder: (context) => const DamageReportListScreen(),
+                  ),
+                );
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.notifications_outlined),
+              title: const Text('Notifications'),
+              onTap: () {
+                Navigator.pop(context);
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => const NotificationListScreen(),
                   ),
                 );
               },

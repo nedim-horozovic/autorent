@@ -1,5 +1,8 @@
+import 'package:autorent_mobile/models/app_notification.dart';
 import 'package:autorent_mobile/providers/auth_provider.dart';
+import 'package:autorent_mobile/providers/notification_provider.dart';
 import 'package:autorent_mobile/screens/change_password_screen.dart';
+import 'package:autorent_mobile/screens/notification_list_screen.dart';
 import 'package:autorent_mobile/screens/profile_settings_screen.dart';
 import 'package:autorent_mobile/utils/session_navigator.dart';
 import 'package:autorent_mobile/utils/utils_widgets.dart';
@@ -20,6 +23,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   late UserProvider _userProvider;
 
   late User user;
+  List<AppNotification> _notifications = [];
 
   bool isLoading = true;
 
@@ -34,13 +38,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   Future<void> initData() async {
     try {
+      final notificationProvider = context.read<NotificationProvider>();
       var result = await _userProvider.getProfile();
+      final notifications = await notificationProvider.getMine();
 
+      if (!mounted) return;
       setState(() {
         user = result;
+        _notifications = notifications.take(3).toList();
         isLoading = false;
       });
     } on Exception catch (e) {
+      if (!mounted) return;
       alertBox(context, 'Error', e.toString());
     }
   }
@@ -57,6 +66,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   _buildProfileInfo(),
                   SizedBox(height: 40),
                   _buildProfileMenu(),
+                  SizedBox(height: 24),
+                  _buildRecentNotifications(),
                 ],
               ),
       ),
@@ -163,6 +174,47 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 SessionNavigator.returnToLogin();
               },
             ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Padding _buildRecentNotifications() {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(26.0, 0, 26.0, 24.0),
+      child: Card(
+        elevation: 10,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            ListTile(
+              title: const Text('Recent notifications'),
+              trailing: TextButton(
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const NotificationListScreen(),
+                    ),
+                  ).then((_) => initData());
+                },
+                child: const Text('See all'),
+              ),
+            ),
+            if (_notifications.isEmpty)
+              const Padding(
+                padding: EdgeInsets.fromLTRB(16, 0, 16, 16),
+                child: Text('No notifications yet'),
+              )
+            else
+              ..._notifications.map(
+                (notification) => ListTile(
+                  title: Text(notification.title ?? ''),
+                  subtitle: Text(notification.message ?? ''),
+                  trailing: Text(notification.statusLabel ?? ''),
+                ),
+              ),
           ],
         ),
       ),
