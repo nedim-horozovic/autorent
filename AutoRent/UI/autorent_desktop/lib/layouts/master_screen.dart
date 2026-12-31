@@ -5,6 +5,8 @@ import '../main.dart';
 import '../providers/auth_provider.dart';
 import '../screens/codebooks/codebook_pages.dart';
 import '../screens/damage_reports/damage_report_list_screen.dart';
+import '../screens/dashboard_screen.dart';
+import '../screens/reports_screen.dart';
 import '../screens/service_records/service_record_list_screen.dart';
 import '../screens/reservations/reservation_list_screen.dart';
 import '../screens/user_list.dart';
@@ -46,9 +48,9 @@ class _MasterScreenState extends State<MasterScreen> {
             ),
             ListTile(
               leading: Icon(Icons.home),
-              title: Text('Home'),
+              title: Text('Dashboard'),
               onTap: () {
-                Navigator.push(context, MaterialPageRoute(builder: (context)=> MasterScreen(title: "Home", child: Center(child: Text("")))));
+                Navigator.push(context, MaterialPageRoute(builder: (context)=> MasterScreen(title: "Dashboard", child: DashboardScreen())));
               },
             ),
             ListTile(
@@ -77,6 +79,13 @@ class _MasterScreenState extends State<MasterScreen> {
               title: Text('Damage reports'),
               onTap: () {
                 Navigator.push(context, MaterialPageRoute(builder: (context) => DamageReportListScreen()));
+              },
+            ),
+            ListTile(
+              leading: Icon(Icons.bar_chart),
+              title: Text('Reports'),
+              onTap: () {
+                Navigator.push(context, MaterialPageRoute(builder: (context) => MasterScreen(title: 'Reports', child: ReportsScreen())));
               },
             ),
             ListTile(

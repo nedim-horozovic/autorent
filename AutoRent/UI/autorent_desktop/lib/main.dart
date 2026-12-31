@@ -17,6 +17,9 @@ import 'providers/vehicle_provider.dart';
 import 'providers/damage_report_provider.dart';
 import 'providers/service_record_provider.dart';
 import 'providers/review_provider.dart';
+import 'providers/dashboard_provider.dart';
+import 'providers/report_provider.dart';
+import 'screens/dashboard_screen.dart';
 
 void main() {
   runApp(
@@ -36,6 +39,8 @@ void main() {
         ChangeNotifierProvider(create: (_)=> DamageReportProvider()),
         ChangeNotifierProvider(create: (_)=> ServiceRecordProvider()),
         ChangeNotifierProvider(create: (_)=> ReviewProvider()),
+        ChangeNotifierProvider(create: (_)=> DashboardProvider()),
+        ChangeNotifierProvider(create: (_)=> ReportProvider()),
       ],
       child: const MyApp()));
 }
@@ -121,7 +126,7 @@ class LoginScreen extends StatelessWidget {
                         AuthProvider authProvider = Provider.of<AuthProvider>(context, listen: false);
                         try {
                           await authProvider.login(_usernameController.text, _passwordController.text);
-                          Navigator.push(context, MaterialPageRoute(builder: (context) => MasterScreen(title: "Home", child: Center(child: Text("")))));
+                          Navigator.push(context, MaterialPageRoute(builder: (context) => MasterScreen(title: "Dashboard", child: DashboardScreen())));
                         } on Exception catch (e) {
                           alertBox(
                             context,
