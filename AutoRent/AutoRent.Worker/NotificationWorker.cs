@@ -13,13 +13,16 @@ namespace AutoRent.Worker
     {
         private readonly IServiceScopeFactory _scopeFactory;
         private readonly ILogger<NotificationWorker> _logger;
+        private readonly SmtpEmailSender _emailSender;
 
         public NotificationWorker(
             IServiceScopeFactory scopeFactory,
-            ILogger<NotificationWorker> logger)
+            ILogger<NotificationWorker> logger,
+            SmtpEmailSender emailSender)
         {
             _scopeFactory = scopeFactory;
             _logger = logger;
+            _emailSender = emailSender;
         }
 
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -57,42 +60,80 @@ namespace AutoRent.Worker
                 exclusive: false,
                 autoDelete: false,
                 arguments: null);
+            channel.QueueDeclare(
+                queue: RabbitMqSettings.EmailQueue,
+                durable: true,
+                exclusive: false,
+                autoDelete: false,
+                arguments: null);
             channel.BasicQos(0, 1, false);
 
-            var consumer = new AsyncEventingBasicConsumer(channel);
-            consumer.Received += async (_, args) =>
+            var notificationConsumer = new AsyncEventingBasicConsumer(channel);
+            notificationConsumer.Received += async (_, args) =>
             {
-                try
+                await HandleAsync(channel, args, stoppingToken, async json =>
                 {
-                    var json = Encoding.UTF8.GetString(args.Body.ToArray());
                     var message = JsonSerializer.Deserialize<NotificationMessage>(json);
                     if (message == null)
                     {
-                        channel.BasicAck(args.DeliveryTag, false);
                         return;
                     }
 
                     await SaveNotificationAsync(message, stoppingToken);
+                    await SendStatusEmailAsync(message, stoppingToken);
                     _logger.LogInformation(
                         "Created notification for user {UserId}: {Title}",
                         message.UserId,
                         message.Title);
-                    channel.BasicAck(args.DeliveryTag, false);
-                }
-                catch (Exception ex)
+                });
+            };
+
+            var emailConsumer = new AsyncEventingBasicConsumer(channel);
+            emailConsumer.Received += async (_, args) =>
+            {
+                await HandleAsync(channel, args, stoppingToken, json =>
                 {
-                    _logger.LogError(ex, "Notification message could not be processed.");
-                    channel.BasicNack(args.DeliveryTag, false, true);
-                }
+                    var message = JsonSerializer.Deserialize<EmailMessage>(json);
+                    if (message != null)
+                    {
+                        _emailSender.Send(message.To, message.Subject, message.Body);
+                        _logger.LogInformation("Sent email to {Email}: {Subject}", message.To, message.Subject);
+                    }
+
+                    return Task.CompletedTask;
+                });
             };
 
             channel.BasicConsume(
                 queue: RabbitMqSettings.NotificationQueue,
                 autoAck: false,
-                consumer: consumer);
+                consumer: notificationConsumer);
+            channel.BasicConsume(
+                queue: RabbitMqSettings.EmailQueue,
+                autoAck: false,
+                consumer: emailConsumer);
 
-            _logger.LogInformation("Worker is waiting for notification messages.");
+            _logger.LogInformation("Worker is waiting for notification and email messages.");
             await Task.Delay(Timeout.Infinite, stoppingToken);
+        }
+
+        private async Task HandleAsync(
+            IModel channel,
+            BasicDeliverEventArgs args,
+            CancellationToken stoppingToken,
+            Func<string, Task> handler)
+        {
+            try
+            {
+                var json = Encoding.UTF8.GetString(args.Body.ToArray());
+                await handler(json);
+                channel.BasicAck(args.DeliveryTag, false);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Message could not be processed.");
+                channel.BasicNack(args.DeliveryTag, false, true);
+            }
         }
 
         private async Task SaveNotificationAsync(
@@ -111,6 +152,27 @@ namespace AutoRent.Worker
                 CreatedAt = DateTime.UtcNow
             });
             await dbContext.SaveChangesAsync(stoppingToken);
+        }
+
+        private async Task SendStatusEmailAsync(
+            NotificationMessage message,
+            CancellationToken stoppingToken)
+        {
+            using var scope = _scopeFactory.CreateScope();
+            var dbContext = scope.ServiceProvider.GetRequiredService<AutoRentDbContext>();
+            var email = await dbContext.Users
+                .AsNoTracking()
+                .Where(u => u.Id == message.UserId)
+                .Select(u => u.Email)
+                .FirstOrDefaultAsync(stoppingToken);
+
+            if (string.IsNullOrWhiteSpace(email))
+            {
+                return;
+            }
+
+            _emailSender.Send(email, message.Title, message.Message);
+            _logger.LogInformation("Sent status email to {Email}: {Title}", email, message.Title);
         }
 
         private static string TrimTo(string value, int maxLength)

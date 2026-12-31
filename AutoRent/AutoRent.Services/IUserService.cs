@@ -12,7 +12,7 @@ namespace AutoRent.Services
         Task<UserResponse> GetProfileAsync();
         Task<UserResponse> UpdateProfileAsync(ProfileUpdateRequest request);
         Task ChangePasswordAsync(UserPasswordChangeRequest request);
-        Task<PasswordResetRequestResponse> RequestPasswordResetAsync(ForgotPasswordRequest request, bool includeResetToken);
+        Task<PasswordResetRequestResponse> RequestPasswordResetAsync(ForgotPasswordRequest request);
         Task ResetPasswordAsync(ResetPasswordRequest request);
     }
 }

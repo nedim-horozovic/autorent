@@ -24,6 +24,7 @@ namespace AutoRent.Services
         private readonly IValidator<UserPasswordChangeRequest> _passwordChangeValidator;
         private readonly IValidator<ForgotPasswordRequest> _forgotPasswordValidator;
         private readonly IValidator<ResetPasswordRequest> _resetPasswordValidator;
+        private readonly IEmailDispatcher _emailDispatcher;
 
         public UserService(
             AutoRentDbContext dbContext,
@@ -35,7 +36,8 @@ namespace AutoRent.Services
             IValidator<ForgotPasswordRequest> forgotPasswordValidator,
             IValidator<ResetPasswordRequest> resetPasswordValidator,
             ICryptoService cryptoService,
-            IAuthenticatedUserAccessor userAccessor)
+            IAuthenticatedUserAccessor userAccessor,
+            IEmailDispatcher emailDispatcher)
             : base(dbContext, mapper, insertValidator, updateValidator)
         {
             _cryptoService = cryptoService;
@@ -44,6 +46,7 @@ namespace AutoRent.Services
             _passwordChangeValidator = passwordChangeValidator;
             _forgotPasswordValidator = forgotPasswordValidator;
             _resetPasswordValidator = resetPasswordValidator;
+            _emailDispatcher = emailDispatcher;
         }
 
 
@@ -320,13 +323,13 @@ namespace AutoRent.Services
             await SetPasswordAsync(user, request.NewPassword);
         }
 
-        public async Task<PasswordResetRequestResponse> RequestPasswordResetAsync(ForgotPasswordRequest request, bool includeResetToken)
+        public async Task<PasswordResetRequestResponse> RequestPasswordResetAsync(ForgotPasswordRequest request)
         {
             await _forgotPasswordValidator.ValidateAndThrowAsync(request);
 
             var response = new PasswordResetRequestResponse
             {
-                Message = "If the email is registered, a reset token was created."
+                Message = "If the email is registered, a reset email was sent."
             };
 
             var user = await _dbContext.Users.FirstOrDefaultAsync(u => u.Email == request.Email.Trim());
@@ -353,10 +356,10 @@ namespace AutoRent.Services
             });
             await _dbContext.SaveChangesAsync();
 
-            if (includeResetToken)
-            {
-                response.ResetToken = resetToken;
-            }
+            await _emailDispatcher.SendAsync(
+                user.Email,
+                "AutoRent password reset",
+                $"Hello {user.FirstName},{Environment.NewLine}{Environment.NewLine}Use this reset token to set a new password:{Environment.NewLine}{resetToken}{Environment.NewLine}{Environment.NewLine}The token expires in 30 minutes.");
 
             return response;
         }

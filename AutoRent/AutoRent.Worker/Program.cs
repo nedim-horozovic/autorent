@@ -16,6 +16,7 @@ if (string.IsNullOrWhiteSpace(connectionString))
 
 builder.Services.AddDbContext<AutoRentDbContext>(options =>
     options.UseSqlServer(connectionString));
+builder.Services.AddSingleton<SmtpEmailSender>();
 builder.Services.AddHostedService<NotificationWorker>();
 
 var host = builder.Build();

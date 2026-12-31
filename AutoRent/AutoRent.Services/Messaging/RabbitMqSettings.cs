@@ -3,6 +3,7 @@ namespace AutoRent.Services.Messaging
     public static class RabbitMqSettings
     {
         public const string NotificationQueue = "autorent.notifications";
+        public const string EmailQueue = "autorent.emails";
 
         public static string Host =>
             Environment.GetEnvironmentVariable("RABBITMQ_HOST") ?? "localhost";

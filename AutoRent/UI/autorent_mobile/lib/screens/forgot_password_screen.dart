@@ -38,7 +38,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
         alertBox(
           context,
           'Password reset',
-          'If the email is registered, a reset token was created.',
+          'If the email is registered, a reset email was sent.',
         );
       }
     } on Exception catch (e) {
@@ -89,7 +89,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
               height: 48,
               child: FilledButton(
                 onPressed: _saving ? null : _submit,
-                child: Text(_saving ? 'Sending...' : 'Request reset token'),
+                child: Text(_saving ? 'Sending...' : 'Send reset email'),
               ),
             ),
             if (_resetToken != null) ...[
