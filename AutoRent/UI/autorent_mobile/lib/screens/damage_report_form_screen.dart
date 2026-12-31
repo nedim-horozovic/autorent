@@ -41,10 +41,9 @@ class _DamageReportFormScreenState extends State<DamageReportFormScreen> {
 
   Future<void> _pickPhoto() async {
     try {
-      final result = await FilePicker.pickFiles(type: FileType.image);
-      if (result == null || result.files.isEmpty) return;
-      final file = result.files.first;
-      final bytes = await file.xFile.readAsBytes();
+      final file = await FilePicker.pickFile(type: FileType.image);
+      if (file == null) return;
+      final bytes = await file.readAsBytes();
       if (!mounted) return;
       setState(() {
         _photos.add(_PickedPhoto(fileName: file.name, bytes: bytes));

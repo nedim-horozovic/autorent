@@ -72,13 +72,12 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
 
   Future _pickFile() async {
     try {
-      FilePickerResult? result = await FilePicker.pickFiles(
+      final file = await FilePicker.pickFile(
         type: FileType.image,
       );
 
-      if (result != null) {
-          var  file = result.files.first;
-          var bytes = await file.xFile.readAsBytes();
+      if (file != null) {
+          var bytes = await file.readAsBytes();
           final base64String = base64Encode(bytes);
 
           setState(() {

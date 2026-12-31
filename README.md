@@ -1,30 +1,26 @@
 # AutoRent
-Seminar project for course Software development II
+
+Seminar project for course Software development II.
 
 ## Run
 
-1. Copy `.env.example` to `.env` and set the database password, JWT key and PayPal sandbox credentials.
-2. Start SQL Server:
+1. Copy `.env.example` to `.env` and set the database password, JWT key, RabbitMQ password and PayPal sandbox credentials.
+
+2. Start SQL Server, RabbitMQ, Mailpit, the API and the worker:
 
 ```
-docker compose up -d
+docker compose up --build -d
 ```
 
-3. Start the API from `AutoRent/AutoRent.WebAPI`:
+The API reads the connection string and JWT key from the environment and applies the database migration on startup. Mailpit keeps outgoing email. Open `http://localhost:8025` to read a password reset message.
 
-```
-dotnet run
-```
-
-The API reads the connection string and JWT key from `.env` and applies the database migration on startup.
-
-4. Start the desktop client from `AutoRent/UI/autorent_desktop`:
+3. Start the desktop client from `AutoRent/UI/autorent_desktop`:
 
 ```
 flutter run -d windows
 ```
 
-5. Start the mobile client from `AutoRent/UI/autorent_mobile`:
+4. Start the mobile client from `AutoRent/UI/autorent_mobile`:
 
 ```
 flutter run
@@ -35,6 +31,18 @@ Both clients read the API address from `API_BASE_URL`. Desktop defaults to `http
 ```
 flutter run --dart-define=API_BASE_URL=http://localhost:5126
 ```
+
+## Release builds
+
+```
+flutter build windows --release
+```
+
+```
+flutter build apk --release
+```
+
+The Windows build is written to `AutoRent/UI/autorent_desktop/build/windows/x64/runner/Release`. The APK is written to `AutoRent/UI/autorent_mobile/build/app/outputs/flutter-apk/app-release.apk`.
 
 ## Test accounts
 

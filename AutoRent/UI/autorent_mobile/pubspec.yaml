@@ -38,7 +38,7 @@ dependencies:
   http: ^1.6.0
   json_annotation: ^4.11.0
   flutter_form_builder: ^10.3.0+2
-  file_picker: ^11.0.1
+  file_picker: ^12.3.0
   carousel_slider: ^5.1.2
   collection: ^1.19.1
   jwt_decoder: ^2.0.1
