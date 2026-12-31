@@ -2,8 +2,10 @@ import 'package:autorent_mobile/layouts/master_screen.dart';
 import 'package:autorent_mobile/models/pickup_location.dart';
 import 'package:autorent_mobile/models/vehicle.dart';
 import 'package:autorent_mobile/models/vehicle_category.dart';
+import 'package:autorent_mobile/models/vehicle_recommendation.dart';
 import 'package:autorent_mobile/providers/auth_provider.dart';
 import 'package:autorent_mobile/providers/pickup_location_provider.dart';
+import 'package:autorent_mobile/providers/recommendation_provider.dart';
 import 'package:autorent_mobile/providers/recommendation_signal_provider.dart';
 import 'package:autorent_mobile/providers/vehicle_category_provider.dart';
 import 'package:autorent_mobile/providers/vehicle_provider.dart';
@@ -32,6 +34,7 @@ class _HomeScreenState extends State<HomeScreen> {
   final TextEditingController _maxPriceController = TextEditingController();
 
   List<Vehicle> _vehicles = [];
+  List<VehicleRecommendation> _recommendations = [];
   List<VehicleCategory> _categories = [];
   List<PickupLocation> _locations = [];
   bool _loading = true;
@@ -44,6 +47,7 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     super.initState();
     _loadFilters();
+    _loadRecommendations();
     _loadVehicles();
   }
 
@@ -73,6 +77,18 @@ class _HomeScreenState extends State<HomeScreen> {
     } catch (e) {
       if (!mounted) return;
       setState(() => _error = e.toString());
+    }
+  }
+
+  Future<void> _loadRecommendations() async {
+    try {
+      final recommendations =
+          await context.read<RecommendationProvider>().getMine();
+      if (!mounted) return;
+      setState(() => _recommendations = recommendations);
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _recommendations = []);
     }
   }
 
@@ -115,6 +131,7 @@ class _HomeScreenState extends State<HomeScreen> {
       final signalProvider = context.read<RecommendationSignalProvider>();
       final result = await vehicleProvider.get(filter: filter);
       await _recordSignals(signalProvider, search);
+      await _loadRecommendations();
       if (!mounted) return;
       setState(() {
         _vehicles = result.items ?? [];
@@ -418,9 +435,109 @@ class _HomeScreenState extends State<HomeScreen> {
               ],
             ),
           ),
+          if (_recommendations.isNotEmpty) _buildRecommendations(),
           Expanded(child: _buildBody()),
         ],
       ),
+    );
+  }
+
+  Widget _buildRecommendations() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Padding(
+          padding: EdgeInsets.fromLTRB(16, 4, 16, 8),
+          child: Text(
+            'Recommended',
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+          ),
+        ),
+        SizedBox(
+          height: 292,
+          child: ListView.builder(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+            itemCount: _recommendations.length,
+            itemBuilder: (context, index) {
+              final recommendation = _recommendations[index];
+              return SizedBox(
+                width: 220,
+                child: Card(
+                  clipBehavior: Clip.antiAlias,
+                  margin: const EdgeInsets.only(right: 12),
+                  child: InkWell(
+                    onTap: recommendation.vehicleId == null
+                        ? null
+                        : () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => VehicleDetailsScreen(
+                                  vehicleId: recommendation.vehicleId!,
+                                ),
+                              ),
+                            );
+                          },
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        VehicleImageThumb(
+                          vehicleId: recommendation.vehicleId,
+                          imageId: recommendation.primaryImageId,
+                          height: 100,
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.all(10),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                recommendation.vehicleName ?? '',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                recommendation.categoryName ?? '',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                '${recommendation.dailyPrice?.toStringAsFixed(2) ?? '0.00'} ${recommendation.currency ?? 'EUR'} / day',
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                recommendation.status == 'InService'
+                                    ? 'In service'
+                                    : (recommendation.status ?? ''),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                recommendation.reason ?? '',
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  color: Theme.of(context).colorScheme.primary,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+      ],
     );
   }
 

@@ -5,6 +5,7 @@ import 'package:autorent_mobile/providers/favorite_provider.dart';
 import 'package:autorent_mobile/providers/notification_provider.dart';
 import 'package:autorent_mobile/providers/payment_provider.dart';
 import 'package:autorent_mobile/providers/pickup_location_provider.dart';
+import 'package:autorent_mobile/providers/recommendation_provider.dart';
 import 'package:autorent_mobile/providers/recommendation_signal_provider.dart';
 import 'package:autorent_mobile/providers/reservation_provider.dart';
 import 'package:autorent_mobile/providers/review_provider.dart';
@@ -28,6 +29,7 @@ void main() {
         ChangeNotifierProvider(create: (_)=> PickupLocationProvider()),
         ChangeNotifierProvider(create: (_)=> FavoriteProvider()),
         ChangeNotifierProvider(create: (_)=> RecommendationSignalProvider()),
+        ChangeNotifierProvider(create: (_)=> RecommendationProvider()),
         ChangeNotifierProvider(create: (_)=> ReservationProvider()),
         ChangeNotifierProvider(create: (_)=> PaymentProvider()),
         ChangeNotifierProvider(create: (_)=> DamageReportProvider()),
