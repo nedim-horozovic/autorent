@@ -11,18 +11,18 @@ namespace AutoRent.Services
         private readonly AutoRentDbContext _dbContext;
         private readonly IAuthenticatedUserAccessor _userAccessor;
         private readonly IPayPalGateway _payPalGateway;
-        private readonly INotificationService _notificationService;
+        private readonly INotificationDispatcher _notificationDispatcher;
 
         public PaymentService(
             AutoRentDbContext dbContext,
             IAuthenticatedUserAccessor userAccessor,
             IPayPalGateway payPalGateway,
-            INotificationService notificationService)
+            INotificationDispatcher notificationDispatcher)
         {
             _dbContext = dbContext;
             _userAccessor = userAccessor;
             _payPalGateway = payPalGateway;
-            _notificationService = notificationService;
+            _notificationDispatcher = notificationDispatcher;
         }
 
         public async Task<PaymentCreateResponse> CreateAsync(int reservationId)
@@ -158,7 +158,7 @@ namespace AutoRent.Services
             payment.PaidAt = DateTime.UtcNow;
             await _dbContext.SaveChangesAsync();
 
-            await _notificationService.CreateAsync(
+            await _notificationDispatcher.SendAsync(
                 payment.Reservation.UserId,
                 "Payment received",
                 $"Payment of {payment.Amount:0.00} {payment.Currency} for reservation #{payment.ReservationId} was completed.",
@@ -195,7 +195,7 @@ namespace AutoRent.Services
             var reservation = await _dbContext.Reservations
                 .AsNoTracking()
                 .FirstAsync(r => r.Id == reservationId);
-            await _notificationService.CreateAsync(
+            await _notificationDispatcher.SendAsync(
                 reservation.UserId,
                 "Payment refunded",
                 $"Refund of {payment.Amount:0.00} {payment.Currency} for reservation #{reservation.Id} was completed.",

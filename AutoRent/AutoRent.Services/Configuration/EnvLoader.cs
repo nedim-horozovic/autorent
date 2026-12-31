@@ -7,6 +7,7 @@ namespace AutoRent.Services.Configuration
             var envPath = FindEnvFile();
             if (envPath == null)
             {
+                MapEnvironment();
                 return;
             }
 
@@ -30,6 +31,12 @@ namespace AutoRent.Services.Configuration
                 Environment.SetEnvironmentVariable(key, value);
             }
 
+            MapFromEnv("CONNECTION_STRING", "ConnectionStrings__DefaultConnection");
+            MapFromEnv("JWT_SECRET_KEY", "JwtToken__SecretKey");
+        }
+
+        public static void MapEnvironment()
+        {
             MapFromEnv("CONNECTION_STRING", "ConnectionStrings__DefaultConnection");
             MapFromEnv("JWT_SECRET_KEY", "JwtToken__SecretKey");
         }

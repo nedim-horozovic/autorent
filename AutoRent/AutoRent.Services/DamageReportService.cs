@@ -14,18 +14,18 @@ namespace AutoRent.Services
         private readonly AutoRentDbContext _dbContext;
         private readonly IAuthenticatedUserAccessor _userAccessor;
         private readonly IValidator<DamageReportInsertRequest> _insertValidator;
-        private readonly INotificationService _notificationService;
+        private readonly INotificationDispatcher _notificationDispatcher;
 
         public DamageReportService(
             AutoRentDbContext dbContext,
             IAuthenticatedUserAccessor userAccessor,
             IValidator<DamageReportInsertRequest> insertValidator,
-            INotificationService notificationService)
+            INotificationDispatcher notificationDispatcher)
         {
             _dbContext = dbContext;
             _userAccessor = userAccessor;
             _insertValidator = insertValidator;
-            _notificationService = notificationService;
+            _notificationDispatcher = notificationDispatcher;
         }
 
         public async Task<PageResult<DamageReportResponse>> GetAllAsync(DamageReportSearch? search)
@@ -247,7 +247,7 @@ namespace AutoRent.Services
             report.AssignedToUserId ??= RequireUserId();
             report.UpdatedAt = DateTime.UtcNow;
             await _dbContext.SaveChangesAsync();
-            await _notificationService.CreateAsync(
+            await _notificationDispatcher.SendAsync(
                 report.UserId,
                 "Damage report updated",
                 $"Your damage report #{report.Id} is now in progress.",
@@ -286,7 +286,7 @@ namespace AutoRent.Services
             report.Status = DamageReportStatus.Resolved;
             report.UpdatedAt = DateTime.UtcNow;
             await _dbContext.SaveChangesAsync();
-            await _notificationService.CreateAsync(
+            await _notificationDispatcher.SendAsync(
                 report.UserId,
                 "Damage report updated",
                 $"Your damage report #{report.Id} was resolved.",
